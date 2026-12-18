@@ -683,7 +683,7 @@ const ONLINE=Object.assign({url:'',key:''},(typeof window.KD_ONLINE==='object'&&
 const ON=!!(ONLINE.url&&ONLINE.key&&window.fetch&&window.AbortController);
 async function rpc(fn,args,keep){if(!ON)return null;const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
   try{const h={'Content-Type':'application/json',apikey:ONLINE.key};if(/^eyJ/.test(ONLINE.key))h.Authorization='Bearer '+ONLINE.key;
-    const res=await fetch(String(ONLINE.url).replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{}),signal:ctl.signal,keepalive:!!keep,cache:'no-store'});
+    const res=await fetch(String(ONLINE.url).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{}),signal:ctl.signal,keepalive:!!keep,cache:'no-store'});
     if(!res.ok)return null;return await res.json()}catch(e){return null}finally{clearTimeout(tm)}}
 function packAcc(a){return{c:a.col,x:a.xp,p:a.pass,b:a.bonus,o:a.boxes,s:a.skins.filter(x=>x!=='std'),t:a.trails.filter(x=>x!=='std'),es:a.skin,et:a.trail,st:a.st,lv:lvInfo(a.xp).L}}
 function unpackAcc(o,i,name){o=o&&typeof o==='object'?o:{};return fixAcc({name,col:o.c,xp:o.x,pass:o.p,bonus:o.b,boxes:o.o,skins:o.s,trails:o.t,skin:o.es,trail:o.et,st:o.st},i)}

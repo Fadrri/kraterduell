@@ -47,7 +47,7 @@ begin
   if n !~ '^[A-Za-zÄÖÜäöüß0-9 ._-]{2,14}$' then return json_build_object('ok', false, 'err', 'name'); end if;
   if coalesce(p_pin, '') !~ '^[0-9]{4}$' then return json_build_object('ok', false, 'err', 'pin'); end if;
   if p_data is null or jsonb_typeof(p_data) <> 'object' or length(p_data::text) > 20000 then p_data := '{}'::jsonb; end if;
-  if coalesce(p_data->>'lv', '') ~ '^[0-9]{1,2}$' then lv := greatest(1, least(20, (p_data->>'lv')::int)); end if;
+  if coalesce(p_data->>'lv', '') ~ '^[0-9]{1,3}$' then lv := greatest(1, least(100, (p_data->>'lv')::int)); end if;
   if exists (select 1 from public.kd_players where name_key = lower(n)) then
     return json_build_object('ok', false, 'err', 'taken');
   end if;
@@ -120,7 +120,7 @@ begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' or length(p_data::text) > 20000 then
     return json_build_object('ok', false, 'err', 'data');
   end if;
-  if coalesce(p_data->>'lv', '') ~ '^[0-9]{1,2}$' then lv := greatest(1, least(20, (p_data->>'lv')::int)); end if;
+  if coalesce(p_data->>'lv', '') ~ '^[0-9]{1,3}$' then lv := greatest(1, least(100, (p_data->>'lv')::int)); end if;
   update public.kd_players set
       data = p_data,
       hits = hits + greatest(0, least(coalesce(p_hits, 0), 120)),

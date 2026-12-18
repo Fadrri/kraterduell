@@ -13,6 +13,7 @@ Aufs iPhone oder iPad holen: den Link in Safari öffnen, dann Teilen und „Zum 
 | `index.html` | das ganze Spiel |
 | `config.js` | Adresse und Schlüssel für Online-Konten und Bestenliste |
 | `supabase-setup.sql` | richtet die Datenbank für Konten und Bestenliste ein |
+| `supabase-update-stufen.sql` | Update für bestehende Datenbanken: erlaubt Stufen bis 100 (einmal im SQL Editor ausführen) |
 | `sw.js` | Offline-Speicher, damit das Spiel ohne Internet startet |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Symbol für den Home-Bildschirm |
 | `fonts/` | Schriften, damit nichts aus dem Internet nachgeladen wird |
@@ -38,7 +39,7 @@ GitHub Pages zeigt nur Dateien an und kann nichts speichern. Konten und Bestenli
 ## Wie die Konten funktionieren
 
 - Ein Konto besteht aus einem Namen (2 bis 14 Zeichen) und einer 4-stelligen PIN. Beides wird über die eigene Bildschirmtastatur im Spiel eingegeben.
-- Gespeichert werden Stufe, Battle Pass, Lootboxen, Skins und Statistik.
+- Gespeichert werden Stufe (bis 100), Lootboxen, freigeschaltete Waffen und Cosmetics sowie die Statistik.
 - Die PIN wird nur verschlüsselt (bcrypt) gespeichert. Nach 5 falschen Versuchen ist das Konto für 5 Minuten gesperrt.
 - Die Bestenliste ist öffentlich und sortiert nach Treffern insgesamt. Ein Treffer ist ein Schuss, der den Gegner trifft. Im Modus Kraterball zählt jeder Schuss, der den Ball bewegt.
 

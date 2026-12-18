@@ -75,6 +75,11 @@ begin
   if pl.locked_until is not null and pl.locked_until > now() then
     return json_build_object('ok', false, 'err', 'locked', 'wait', ceil(extract(epoch from pl.locked_until - now())));
   end if;
+  -- Sperre abgelaufen: wieder volle 5 Versuche
+  if pl.locked_until is not null then
+    update public.kd_players set fails = 0, locked_until = null where id = pl.id;
+    pl.fails := 0;
+  end if;
   if coalesce(p_pin, '') !~ '^[0-9]{4}$' or crypt(p_pin, pl.pin_hash) <> pl.pin_hash then
     update public.kd_players
       set fails = fails + 1,

@@ -30,7 +30,7 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 
 /* HUD */
 #hud{touch-action:none}
-.pc{position:fixed;top:calc(8px + var(--st));width:min(28vw,280px);background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:7px 12px 9px}
+.pc{position:fixed;top:calc(8px + var(--st));width:var(--pcw,min(28vw,280px));background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:7px 12px 9px}
 #pc0{left:calc(8px + var(--sl))}#pc1{right:calc(8px + var(--sr))}
 .pc.on{border-color:var(--pc);box-shadow:0 0 16px var(--pcg),inset 0 0 12px var(--pcg)}
 .nm{display:flex;align-items:center;gap:7px;font-size:15px;white-space:nowrap}
@@ -82,6 +82,7 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 @media (max-width:720px) and (orientation:landscape){
  #ctl{gap:6px}.st>div{width:48px}.fu{width:44px}#fuel{width:36px}#wpn{max-width:160px;padding-right:10px}#fire{min-width:86px;padding:0 12px;font-size:16px}
 }
+@media (max-width:360px) and (orientation:portrait){#wpn{gap:5px;padding:0 6px 0 5px}#wi,#wi svg{width:24px;height:24px}#wpn b{font-size:14px}#wpn small{font-size:12px}#fire{min-width:66px!important;padding:0 6px!important}}
 @media (max-width:640px) and (orientation:portrait){
  #ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"ang pow fire" "drv wpn fire"}
  #fire{height:calc(var(--bh)*2 + 8px);min-width:78px;padding:0 10px;font-size:16px}
@@ -133,8 +134,14 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:
 .nf .pen{flex:none;color:var(--pc);font-size:22px;line-height:1;margin-top:-2px}.nf:disabled .pen{display:none}
 .nf:active{background:rgba(255,255,255,.08)}.nf:disabled{cursor:default}
 .pl .plh{font-size:13px;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:19px}
-.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:nowrap}.hrow h1{white-space:nowrap}
+.head{container-type:inline-size}
+@container (max-width:300px){.hrow h1{font-size:24px}}
+.pl .plh>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.acc canvas{display:none}.acc{padding-left:9px}}
+@media (max-height:540px) and (orientation:landscape){#pz .card{width:min(100%,560px)}#pz h2{margin-bottom:8px}#pz .col{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pz .col>button{min-height:44px;margin:0}#pz #pgo{grid-column:1/-1}}
 #lbb{min-height:40px;padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}#lbb svg{flex:none}
+@container (max-width:440px){#lbb{font-size:0;gap:0;width:46px;padding:0;justify-content:center}}
 .hbtn{display:flex;align-items:center;gap:8px;margin-left:auto}
 #sndb{min-height:40px;width:46px;padding:0;display:grid;place-items:center}#sndb svg{display:block}#sndb .x{display:none}#sndb.off .w{display:none}#sndb.off .x{display:inline}
 #sndc{text-align:left;display:flex;flex-direction:column;gap:14px}
@@ -2571,6 +2578,7 @@ function draw(){
   if(vy1>vy0)for(let i=ta;i<=tb;i++){const t=tiles[i].cc,tw=t.width/RES,x0=Math.max(0,Math.floor(xl-i*TW)),x1=Math.min(tw,Math.ceil(xr-i*TW));if(x1<=x0)continue;ctx.drawImage(t,x0*RES,vy0*RES,(x1-x0)*RES,(vy1-vy0)*RES,i*TW+x0,vy0,x1-x0,vy1-vy0)}
   ctx.fillStyle=T.fill[1];ctx.fillRect(Math.max(-2,xl),H-1,Math.min(W+2,xr)-Math.max(-2,xl),view.sh/s+40);
   ctx.restore();}
+  else if(yb>H-40){const x0=Math.max(-2,xl),x1=Math.min(W+2,xr),gr=ctx.createLinearGradient(0,H-40,0,H+6);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,T.fill[1]);ctx.fillStyle=gr;ctx.fillRect(x0,H-40,x1-x0,46);ctx.fillStyle=T.fill[1];ctx.fillRect(x0,H+5,x1-x0,view.sh/s+40)}
   drawWalls(r,T,xl,xr,yt,yb,u);
   // crater heat
   if(r.heat.length){ctx.globalCompositeOperation='lighter';for(const h of r.heat){const e=h.t/h.d,a=1-e;ctx.strokeStyle=h.c;ctx.globalAlpha=a*a*.3;ctx.lineWidth=10;ctx.beginPath();ctx.arc(h.x,h.y,h.r+1,-.2,Math.PI+.2);ctx.stroke();ctx.strokeStyle=e<.25?'#fff6d0':h.c;ctx.globalAlpha=a*.75;ctx.lineWidth=2.4;ctx.stroke()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
@@ -2666,7 +2674,7 @@ function draw(){
   ctx.setTransform(d,0,0,d,0,0);
   r.inds=[];
   if(!r.demo){
-    const top=Math.max(view.oy,0)+80,bot=view.sh-view.ctlH-40,ac=r.tanks[r.cur];
+    const top=Math.max(view.oy,0,view.hudB||52)+28,bot=view.sh-view.ctlH-40,ac=r.tanks[r.cur];
     for(const t of r.tanks){if(!t.alive)continue;const px=view.ox+t.x*s;if(px>-6&&px<view.sw+6)continue;
       const left=px<0,x=left?26+view.sl:view.sw-26-view.sr,y=clamp(view.oy+(t.y-12)*s,top,bot);
       r.inds.push({x,y,t});
@@ -2714,12 +2722,22 @@ function layout(){
   view.sw=sw;view.sh=sh;view.dpr=dpr;cv.width=Math.round(sw*dpr);cv.height=Math.round(sh*dpr);if(G3.on)g3Size();
   view.ctlH=R&&!R.demo?$('ctl').getBoundingClientRect().height:0;
   const sp=getComputedStyle($('sap'));view.sl=parseFloat(sp.paddingLeft)||0;view.sr=parseFloat(sp.paddingRight)||0;
+  hudFit();
   viewCalc();renderBg();
   if(!$('menu').classList.contains('hide'))for(const i of [0,1])sizeCv($('tk'+i));
 }
+if(window.ResizeObserver)new ResizeObserver(()=>{if(R&&!R.demo)hudFit()}).observe($('top'));
+// player cards and top bar share the first row: size the cards to the space left beside the bar (safe areas included), or move the bar below them
+function hudFit(){hudFit0();view.hudB=R&&!R.demo?Math.max($('pc0').getBoundingClientRect().bottom,$('top').getBoundingClientRect().bottom):0}
+function hudFit0(){const tp=$('top'),rs=document.documentElement.style;tp.style.top='';rs.removeProperty('--pcw');
+  if(!R||R.demo||matchMedia('(max-width:640px) and (orientation:portrait)').matches)return;
+  const sw=innerWidth,tw=tp.offsetWidth,free=(sw-view.sl-view.sr-tw-16-20)/2;
+  if(free>=150){rs.setProperty('--pcw',Math.min(280,free)+'px');return}
+  rs.setProperty('--pcw',Math.min(280,(sw-view.sl-view.sr-24)/2)+'px');
+  const ph=$('pc0').offsetHeight||56;tp.style.top=`calc(${ph+14}px + var(--st))`}
 let lt=0;
 function tipCheck(){$('tip').classList.toggle('hide',!(innerHeight>innerWidth&&innerWidth<600))}
-addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720)))newRound(true);else layout();tipCheck();if(GS.open)sizeCv($('gpv'));if(BX.open)sizeCv($('bxc'))})});
+addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720)))newRound(true);else{layout();if(R&&!R.demo&&!cam.over&&R.phase==='aim'&&R.tanks[R.cur]){cam.z=Math.min(cam.z,1);focusTank(R.tanks[R.cur],true)}}tipCheck();if(GS.open)sizeCv($('gpv'));if(BX.open)sizeCv($('bxc'))})});
 
 /* input */
 const ptrs=new Map();let aimId=null,aimSave=null,gest=null;

@@ -747,7 +747,7 @@ const ODDS=[['c',55],['r',28],['e',13],['l',4]];
 const BOXSVG='<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M20 15h24v20H20z" fill="#ff2bd630" stroke="#ff2bd6" stroke-width="2" stroke-linejoin="round"/><path d="M17 9h30v6H17z" fill="#ff2bd640" stroke="#ff2bd6" stroke-width="2" stroke-linejoin="round"/><path d="M32 9v26" stroke="#ffe62b" stroke-width="2.4"/><path d="M32 9c-4-6-11-5-10-1s10 1 10 1c0 0 9 3 10-1s-6-5-10 1z" fill="none" stroke="#ffe62b" stroke-width="1.8"/></svg>';
 
 const SIZES=[['klein','Klein',1],['mittel','Mittel',1.6],['gross','Groß',2.3],['riesig','Riesig',3.2]];
-const MAPS=[['zufall','Zufall'],['huegel','Hügel'],['berg','Gebirge'],['tal','Tal'],['terr','Terrassen'],['hoehle','Höhlen']];
+const MAPS=[['zufall','Zufall'],['huegel','Hügel'],['berg','Gebirge'],['tal','Tal'],['terr','Terrassen']];
 const THL=[['zufall','Zufall'],['stadt','Neonstadt'],['eis','Eisnacht'],['gift','Giftsumpf'],['lava','Lavafeld'],['orbit','Orbit']];
 const WINDL=[[0,'Aus'],[1,'Normal'],[1.7,'Stark']];
 const ROUNDL=[[1,'1'],[3,'3'],[5,'5']];
@@ -773,7 +773,7 @@ const BVAL={supernova:72,loch:58,laser:56,plasma:52,hammer:50,rakete:44,schwarm:
 /* settings */
 const DEF={n:['Spieler 1','Spieler 2'],c:[0,1],rounds:3,map:'zufall',theme:'zufall',size:'mittel',wind:1,mute:false,mode:'duell',bot:0,vm:.7,vs:.9,amb:true,gfx:'3d'};
 let S=loadS();
-function fixS(v){const o=Object.assign({},DEF,v);if(o.theme!=='zufall'&&!THEMES[o.theme])o.theme='zufall';if(!SIZES.some(z=>z[0]===o.size))o.size='mittel';if(!Array.isArray(o.c)||o.c.length!==2)o.c=[0,1];if(!Array.isArray(o.n)||o.n.length!==2)o.n=[...DEF.n];if(!MODES.some(m=>m[0]===o.mode))o.mode='duell';o.bot=clamp(Math.floor(+o.bot)||0,0,4);for(const k of ['vm','vs']){const v=+o[k];o[k]=isFinite(v)?clamp(v,0,1):DEF[k]}o.amb=o.amb!==false;o.mute=!!o.mute;o.gfx=o.gfx==='2d'?'2d':'3d';return o}
+function fixS(v){const o=Object.assign({},DEF,v);if(o.theme!=='zufall'&&!THEMES[o.theme])o.theme='zufall';if(!SIZES.some(z=>z[0]===o.size))o.size='mittel';if(!Array.isArray(o.c)||o.c.length!==2)o.c=[0,1];if(!Array.isArray(o.n)||o.n.length!==2)o.n=[...DEF.n];if(!MODES.some(m=>m[0]===o.mode))o.mode='duell';if(o.map!=='zufall'&&!MAPS.some(m=>m[0]===o.map))o.map='zufall';o.bot=clamp(Math.floor(+o.bot)||0,0,4);for(const k of ['vm','vs']){const v=+o[k];o[k]=isFinite(v)?clamp(v,0,1):DEF[k]}o.amb=o.amb!==false;o.mute=!!o.mute;o.gfx=o.gfx==='2d'?'2d':'3d';return o}
 function loadS(){try{const v=JSON.parse(localStorage.getItem('kraterduell')||'null');if(v)return fixS(v)}catch(e){}return fixS({n:[...DEF.n],c:[...DEF.c]})}
 function saveS(){try{localStorage.setItem('kraterduell',JSON.stringify(S))}catch(e){}}
 /* accounts */
@@ -1058,16 +1058,40 @@ function updTop(){
       // composite = top face behind the solid terrain, one image per tile for drawing
       const q=t.ccx;q.clearRect(p0,0,pw,ch);q.drawImage(tB,p0,0);q.drawImage(t.cv,p0,0,pw,ch,p0,0,pw,ch)}}
   tA.width=tA.height=tB.width=tB.height=tC.width=tC.height=1}
+// crater outline: radius per angle bin, built from a few random harmonics plus jagged per-vertex noise,
+// a bit wider than deep for bigger blasts, so holes look torn out instead of punched with a compass
+function crShape(r){
+  const K=r<10?10:Math.min(40,Math.round(12+r*.36)),rad=new Float32Array(K+1),am=r<10?.05:r<16?.1:.16;
+  const hs=[[2,rnd(0,TAU),rnd(.2,.45)],[3,rnd(0,TAU),rnd(.25,.5)],[5,rnd(0,TAU),rnd(.2,.4)]];
+  for(let i=0;i<K;i++){const a=i/K*TAU;let n=0;for(const [f,ph,w] of hs)n+=Math.sin(a*f+ph)*w;
+    const notch=r>=16&&Math.random()<.1?-rnd(.08,.18):0;
+    rad[i]=r*Math.max(.5,.92+n*am+rnd(-1,1)*am*.7+notch)}
+  rad[K]=rad[0];return{K,rad,ey:r>=14?rnd(.8,.9):1}
+}
+function crR(sh,a){const t=((a%TAU)+TAU)%TAU/TAU*sh.K,i=t|0,f=t-i;return sh.rad[i]*(1-f)+sh.rad[i+1]*f}
+function crPath(c,cx,cy,sh,off){c.beginPath();const K=sh.K;for(let i=0;i<=K;i++){const a=i/K*TAU,rr=sh.rad[i]+off;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*sh.ey;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
 function carve(cx,cy,r,rim=true){
-  const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-5,Math.ceil(cy+r));let cut=0;
-  for(let y=y0;y<=y1;y++){const dy=y-cy,q=r*r-dy*dy;if(q<0)continue;const w=Math.sqrt(q),a=Math.max(x0,Math.ceil(cx-w)),b=Math.min(x1,Math.floor(cx+w));if(b>=a){const o=y*W;for(let k=o+a;k<=o+b;k++)cut+=mask[k];mask.fill(0,o+a,o+b+1)}}
-  const neon=R.T.neon;
-  onTiles(cx-r-14,cx+r+14,c=>{
+  const sh=crShape(r);let mr=0;for(let i=0;i<sh.K;i++)mr=Math.max(mr,sh.rad[i]);
+  const x0=Math.max(0,Math.floor(cx-mr)),x1=Math.min(W-1,Math.ceil(cx+mr)),y0=Math.max(0,Math.floor(cy-mr*sh.ey)),y1=Math.min(H-5,Math.ceil(cy+mr*sh.ey));let cut=0;
+  for(let y=y0;y<=y1;y++){const dy=(y-cy)/sh.ey,o=y*W;for(let x=x0;x<=x1;x++){const dx=x-cx,d2=dx*dx+dy*dy;if(d2>mr*mr)continue;const rr=crR(sh,Math.atan2(dy,dx));if(d2<=rr*rr){cut+=mask[o+x];mask[o+x]=0}}}
+  // small chips knocked off around the rim and glowing cracks into the rock for bigger blasts
+  const chips=[],cracks=[];
+  if(r>=16){const n=2+(Math.random()*Math.min(5,r/10)|0);for(let k=0;k<n;k++){const a=rnd(0,TAU),rr=crR(sh,a)*rnd(.92,1.05),cr=r*rnd(.08,.17);chips.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*sh.ey,cr])}
+    const m=2+(Math.random()*Math.min(5,r/12)|0);for(let k=0;k<m;k++){let a=rnd(0,TAU),rr=crR(sh,a)+1;const pts=[[cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*sh.ey]],L=r*rnd(.25,.6),st=Math.max(3,L/5);for(let l=st;l<=L;l+=st){a+=rnd(-.22,.22);pts.push([cx+Math.cos(a)*(rr+l),cy+Math.sin(a)*(rr+l)*sh.ey])}cracks.push(pts)}}
+  for(const [x,y,cr] of chips){const xa=Math.max(0,Math.floor(x-cr)),xb=Math.min(W-1,Math.ceil(x+cr)),ya=Math.max(0,Math.floor(y-cr)),yb=Math.min(H-5,Math.ceil(y+cr));for(let yy=ya;yy<=yb;yy++)for(let xx=xa;xx<=xb;xx++)if((xx-x)**2+(yy-y)**2<=cr*cr){cut+=mask[yy*W+xx];mask[yy*W+xx]=0}}
+  const neon=R.T.neon,pad=mr*.65+14;
+  onTiles(cx-pad-mr,cx+mr+pad,c=>{
     c.beginPath();c.rect(-10,-10,W+20,H-4+10);c.clip();
-    c.globalCompositeOperation='destination-out';c.beginPath();c.arc(cx,cy,r,0,TAU);c.fill();
-    if(rim){c.globalCompositeOperation='source-atop';c.strokeStyle=neon;c.globalAlpha=.22;c.lineWidth=10;c.beginPath();c.arc(cx,cy,r+3.5,0,TAU);c.stroke();c.globalAlpha=1;c.lineWidth=2.4;c.beginPath();c.arc(cx,cy,r+1.1,0,TAU);c.stroke()}
+    if(rim&&cracks.length){c.globalCompositeOperation='source-atop';c.strokeStyle=neon;c.lineJoin='round';c.lineCap='round';
+      for(const pts of cracks){c.beginPath();pts.forEach((q,k)=>k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.globalAlpha=.14;c.lineWidth=4;c.stroke();c.globalAlpha=.55;c.lineWidth=1.1;c.stroke()}}
+    c.globalCompositeOperation='destination-out';c.globalAlpha=1;crPath(c,cx,cy,sh,0);c.fill();
+    for(const [x,y,cr] of chips){c.beginPath();c.arc(x,y,cr,0,TAU);c.fill()}
+    if(rim){c.globalCompositeOperation='source-atop';c.strokeStyle=neon;c.lineJoin='round';c.globalAlpha=.22;c.lineWidth=10;crPath(c,cx,cy,sh,3.5);c.stroke();
+      for(const [x,y,cr] of chips){c.beginPath();c.arc(x,y,cr+3,0,TAU);c.stroke()}
+      c.globalAlpha=1;c.lineWidth=2.4;crPath(c,cx,cy,sh,1.1);c.stroke();
+      c.lineWidth=1.6;for(const [x,y,cr] of chips){c.beginPath();c.arc(x,y,cr+1,0,TAU);c.stroke()}}
   });
-  dirty(cx-r,cx+r);
+  dirty(cx-mr-pad,cx+mr+pad);
   return cut;
 }
 function addDirt(cx,cy,r){
@@ -1107,7 +1131,6 @@ function genHeights(type){
     if(type==='berg'){y=.7-A*Math.exp(-(((u-c)/wd)**2))+n*.5;for(const e of extra)y-=e[1]*Math.exp(-(((u-e[0])/e[2])**2))}
     else if(type==='tal')y=.44+.25*Math.exp(-(((u-c)/(.17/Math.max(1,k*.5)))**2))+n*.55;
     else if(type==='terr'){const y0=.56+n*1.5,st=.07,q=y0/st,fl=Math.floor(q),fr=q-fl,s=fr>.8?(fr-.8)/.2:0;y=(fl+s*s*(3-2*s))*st}
-    else if(type==='hoehle')y=.47+n*.7;
     else y=.58+n;
     h[x]=clamp(y,.3,.74)*H;
   }
@@ -1144,7 +1167,6 @@ function buildTerrain(hs){
   }
   glow=document.createElement('canvas');glow.width=Math.ceil(W*GR);glow.height=Math.ceil(H*GR);gctx=glow.getContext('2d');
 }
-function caves(hs,xs){const n=Math.max(3,Math.round(W/450));for(let k=0;k<n;k++){let x=rnd(W*.1,W*.9),y=hs[x|0]+rnd(55,110),a=rnd(0,TAU);for(let i=0;i<28;i++){a+=rnd(-.5,.5);x=clamp(x+Math.cos(a)*11,30,W-30);y=clamp(y+Math.sin(a)*6,hs[x|0]+30,H-50);if(xs.some(s=>Math.abs(x-s)<75))continue;carve(x,y,rnd(15,22))}}}
 function craters(hs,xs){const n=Math.round(W/200);for(let k=0;k<n;k++){const cx=rnd(W*.03,W*.97)|0;if(xs.some(s=>Math.abs(cx-s)<90))continue;const r=rnd(22,52),cy=hs[cx]-r*.55;for(let x=Math.max(0,cx-r|0);x<=Math.min(W-1,cx+r);x++){const q=r*r-(x-cx)**2;if(q>0)hs[x]=Math.max(hs[x],cy+Math.sqrt(q))}}}
 
 /* weapons in hand */
@@ -1159,7 +1181,7 @@ function autoSel(t){if(t.inv[t.sel]>0)return;const h=held(t).sort((a,b)=>t.inv[b
 function pivot(t){return{x:t.x+Math.sin(t.tilt)*15.5,y:t.y-Math.cos(t.tilt)*15.5}}
 function aimRad(t){return(t.face===1?t.el:180-t.el)*Math.PI/180}
 function newRound(demo){
-  const th=['stadt','eis','gift','lava','orbit'],mp=['huegel','berg','tal','terr','hoehle'];
+  const th=['stadt','eis','gift','lava','orbit'],mp=['huegel','berg','tal','terr'];
   const tk=demo?pick(th):(S.theme==='zufall'?pick(th):S.theme);
   const mk=demo?pick(mp):(S.map==='zufall'?pick(mp):S.map);
   const mult=demo?1:Math.min((SIZES.find(z=>z[0]===M.size)||SIZES[1])[2],(M.mode==='abprall'||M.mode==='ball')?1.6:9);
@@ -1180,7 +1202,6 @@ function newRound(demo){
   if(tk==='orbit')craters(hs,xs);
   for(const x of xs)flatten(hs,x);
   buildTerrain(hs);R.h0=hs[0];R.h1=hs[W-1];
-  if(mk==='hoehle')caves(hs,xs);
   R.gDirty=[0,W];updGlow(true);R.tDirty=[[0,W]];updTop();
   R.tanks=xs.map((x,i)=>{x=Math.round(x);const y=groundBelow(x,0,H);const wl=demo?ALL:wUnl(M.p[i].bot?BOTS[M.p[i].bot].wl:lvInfo(A[i].xp).L);return{i,x,y,wl,vy:0,fy:y,hp:100,face:i?-1:1,el:48,pow:62,fuel:100,inv:demo?Object.fromEntries(ALL.map(a=>[a,Infinity])):deal(wl),sel:'kanone',alive:true,tilt:0,recoil:0,falling:false,hurtT:0,sm:0,col:demo?COLS[A[i].col]:M.p[i].col,sk:demo?pick(SKINS):(M.p[i].bot?SKD[BOTS[M.p[i].bot].skin]:(SKD[A[i].skin]||SKD.std)),tr:demo?pick(TRAILS).id:(M.p[i].bot?BOTS[M.p[i].bot].trail:A[i].trail),bs:demo?pick(BOOMS).id:(M.p[i].bot?BOTS[M.p[i].bot].boom:A[i].boom),frozen:0}});
   if(R.mode==='abprall')R.rings=makeRings();

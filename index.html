@@ -327,6 +327,7 @@ textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
 .lr{background:var(--pan2);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:6px}
 .lrk{font:900 16px/1 var(--fh);color:var(--mut);text-align:center}
 .lrn{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrn .dev{font:900 10px var(--fh);color:#7dfcff;text-shadow:0 0 6px #7dfcff;margin-left:4px;letter-spacing:.04em}
 .lrh{font:900 18px/1 var(--fh);color:#fff;text-align:right}
 .lrw,.lrl{text-align:right;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
 .lr.m1 .lrk{color:#ffe62b;text-shadow:0 0 8px #ffe62b}.lr.m2 .lrk{color:#dfe6ff;text-shadow:0 0 8px #dfe6ff}.lr.m3 .lrk{color:#ff9d4d;text-shadow:0 0 8px #ff9d4d}
@@ -634,7 +635,7 @@ const IC={
 };
 const ico=id=>`<svg viewBox="0 0 32 32" aria-hidden="true">${IC[id](WD[id].col)}</svg>`;
 /* skins, trails, battle pass */
-const RAR={c:['Gewöhnlich','#b9c3d6'],r:['Selten','#3aa8ff'],e:['Episch','#c56bff'],l:['Legendär','#ffc92b'],p:['Stufenbelohnung','#ff2bd6']};
+const RAR={c:['Gewöhnlich','#b9c3d6'],r:['Selten','#3aa8ff'],e:['Episch','#c56bff'],l:['Legendär','#ffc92b'],p:['Stufenbelohnung','#ff2bd6'],x:['Exklusiv','#7dfcff']};
 const SKINS=[
  {id:'std',name:'Standard',rar:'c',shape:'std',paint:'dark',base:1},
  {id:'voll',name:'Vollton',rar:'c',shape:'std',paint:'solid'},
@@ -727,6 +728,7 @@ const BOOMS=[
 ];
 const TITLES=[
  {id:'neu',name:'Neuling',rar:'c',base:1},
+ {id:'dev',name:'Entwickler',rar:'x',ex:1},
  {id:'glueck',name:'Glückspilz',rar:'c'},{id:'spass',name:'Spaßkanone',rar:'c'},
  {id:'eule',name:'Nachteule',rar:'r'},{id:'dackel',name:'Wackeldackel',rar:'r'},
  {id:'disko',name:'Diskokugel',rar:'e'},{id:'chaos',name:'Chaosmeister',rar:'e'},
@@ -788,12 +790,17 @@ function fixAcc(v,i){const a=newAcc(i);if(!v||typeof v!=='object')return a;
   a.skins=['std',...new Set((Array.isArray(v.skins)?v.skins:[]).filter(id=>SKD[id]&&id!=='std'))];
   a.trails=['std',...new Set((Array.isArray(v.trails)?v.trails:[]).filter(id=>TRD[id]&&id!=='std'))];
   a.booms=['std',...new Set((Array.isArray(v.booms)?v.booms:[]).filter(id=>BMD[id]&&id!=='std'))];
-  a.titles=['neu',...new Set((Array.isArray(v.titles)?v.titles:[]).filter(id=>TID[id]&&id!=='neu'))];
+  a.titles=['neu',...new Set((Array.isArray(v.titles)?v.titles:[]).filter(id=>TID[id]&&id!=='neu'&&!TID[id].ex))];
+  // exclusive titles only come from the server (setDev), never from saved data
+  a.devHad=Array.isArray(v.titles)&&v.titles.includes('dev');a.devEq=v.title==='dev';
   a.skin=a.skins.includes(v.skin)?v.skin:'std';a.trail=a.trails.includes(v.trail)?v.trail:'std';a.boom=a.booms.includes(v.boom)?v.boom:'std';a.title=a.titles.includes(v.title)?v.title:'neu';
   if(v.st&&typeof v.st==='object')for(const k in a.st)a.st[k]=num(v.st[k],1e6);
   // accounts from the old 20-level battle pass: hand out the new level rewards once, without repeating boxes already given
   if(v.v!==2){const old=Math.min(a.pass,20);a.pass=0;a.bonus=0;grant(a,old)}
   grant(a);return a}
+// developer title: only given when the server marks the online account as developer
+function setDev(a,on){if(!a)return a;a.titles=a.titles.filter(id=>id!=='dev');if(a.title==='dev')a.title='neu';
+  if(on){a.titles.push('dev');if(a.devEq||!a.devHad){a.title='dev';a.devEq=true;a.devHad=true}}return a}
 function fixCols(){if(A[0].col===A[1].col)A[1].col=(A[0].col+1)%COLS.length}
 function loadA(){let v=null;try{v=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
   if(Array.isArray(v)&&v.length===2)return v.map(fixAcc);
@@ -809,7 +816,7 @@ function grant(a,skipBox){const inf=lvInfo(a.xp),got=[];
   return got}
 function addXP(a,n){a.xp+=Math.max(0,Math.round(n));return grant(a)}
 function rwName(g){return g.t==='box'?(g.bonus?'Bonus-Lootbox':'Lootbox'):g.t==='weap'?`Waffe „${WD[g.id].name}“`:`${CAT[g.t].name} „${CAT[g.t].D[g.id].name}“`}
-function lootPool(a){const out=[];for(const k in CAT){const C=CAT[k];for(const s of C.L)if(s.rar!=='p'&&!s.base&&!a[C.own].includes(s.id))out.push({t:k,id:s.id,rar:s.rar})}return out}
+function lootPool(a){const out=[];for(const k in CAT){const C=CAT[k];for(const s of C.L)if(s.rar!=='p'&&!s.base&&!s.ex&&!a[C.own].includes(s.id))out.push({t:k,id:s.id,rar:s.rar})}return out}
 function rollBox(a){if(!(a.boxes>0))return null;a.boxes--;a.st.opened++;const pool=lootPool(a);let res;
   if(!pool.length)res={t:'xp',n:150,rar:'r',got:addXP(a,150)};
   else{let x=Math.random()*100,rar='l';for(const [k,wt] of ODDS){x-=wt;if(x<=0){rar=k;break}}
@@ -833,11 +840,11 @@ function unpackAcc(o,i,name){o=o&&typeof o==='object'?o:{};return fixAcc({name,c
 function loadOnl(){let v=null;try{v=JSON.parse(localStorage.getItem(OKEY)||'null')}catch(e){}
   if(!ON||!Array.isArray(v)||v.length!==2)return[null,null];
   const n=x=>Math.max(0,Math.floor(+x)||0);
-  return v.map(o=>o&&typeof o.n==='string'&&typeof o.tok==='string'?{n:o.n.slice(0,14),tok:o.tok,d:o.d&&typeof o.d==='object'?o.d:{},p:{h:n(o.p&&o.p.h),w:n(o.p&&o.p.w),g:n(o.p&&o.p.g)},v:n(o.v),sv:n(o.sv),bad:!!o.bad}:null)}
+  return v.map(o=>o&&typeof o.n==='string'&&typeof o.tok==='string'?{n:o.n.slice(0,14),tok:o.tok,d:o.d&&typeof o.d==='object'?o.d:{},p:{h:n(o.p&&o.p.h),w:n(o.p&&o.p.w),g:n(o.p&&o.p.g)},v:n(o.v),sv:n(o.sv),bad:!!o.bad,dev:!!o.dev}:null)}
 function saveOnl(){try{localStorage.setItem(OKEY,JSON.stringify(ONL))}catch(e){}}
 function pend(o){return o.v!==o.sv||o.p.h>0||o.p.w>0||o.p.g>0}
 let GU=loadA(),ONL=loadOnl();
-let A=[0,1].map(i=>ONL[i]?unpackAcc(ONL[i].d,i,ONL[i].n):GU[i]);fixCols();
+let A=[0,1].map(i=>ONL[i]?setDev(unpackAcc(ONL[i].d,i,ONL[i].n),ONL[i].dev):GU[i]);fixCols();
 const SY={tm:0,run:null,fail:0,st:['','']};
 function schedSync(ms){if(!ON)return;clearTimeout(SY.tm);SY.tm=setTimeout(syncNow,ms==null?1500:ms)}
 function syncNow(){if(!ON)return Promise.resolve();if(SY.run)return SY.run.then(()=>syncNow());const p=doSync();SY.run=p.then(()=>{SY.run=null},()=>{SY.run=null});return SY.run}
@@ -857,7 +864,7 @@ async function onlStart(){if(!ON)return;
   for(const i of [0,1]){const o=ONL[i];if(!o||o.bad)continue;if(pend(o)){SY.st[i]='sync';continue}
     const res=await rpc('kd_me',{p_token:o.tok});
     if(ONL[i]!==o)continue;
-    if(res&&res.ok){if(!pend(o)){A[i]=unpackAcc(res.data,i,res.name);A[i].st.hits=+res.hits||0;o.n=res.name;o.d=packAcc(A[i])}SY.st[i]='ok'}
+    if(res&&res.ok){o.dev=!!res.dev;if(!pend(o)){A[i]=unpackAcc(res.data,i,res.name);A[i].st.hits=+res.hits||0;o.n=res.name}setDev(A[i],o.dev);o.d=packAcc(A[i]);SY.st[i]='ok'}
     else if(res&&res.err==='session'){o.bad=true;SY.st[i]='bad'}
     else SY.st[i]='off'}
   const c1=A[1].col;fixCols();if(A[1].col!==c1)saveA();saveOnl();syncUI();schedSync(500)}
@@ -2772,8 +2779,9 @@ async function kbPinDone(){if(!KB.open||KB.busy||KB.pin.length!==4)return;const 
   kbRender();if(shake)kbShake()}
 function onlIn(i,res){const old=ONL[i];let a=unpackAcc(res.data,i,res.name),p={h:0,w:0,g:0},v=0;
   if(old&&old.n.toLowerCase()===String(res.name).toLowerCase()&&pend(old)){const la=unpackAcc(old.d,i,res.name);if(la.xp>=a.xp){a=la;p=old.p;v=1}}
+  setDev(a,!!res.dev);
   a.st.hits=(+res.hits||0)+p.h;
-  ONL[i]={n:res.name,tok:res.token,d:packAcc(a),p,v,sv:0,bad:false};
+  ONL[i]={n:res.name,tok:res.token,d:packAcc(a),p,v,sv:0,bad:false,dev:!!res.dev};
   A[i]=a;SY.st[i]=v?'sync':'ok';const c1=A[1].col;fixCols();if(A[1].col!==c1)saveA();saveOnl();if(v)schedSync(300);
   sfx('pick',0,1);closeAcct();const pl=$('pl'+i);pl.classList.remove('flash');void pl.offsetWidth;pl.classList.add('flash')}
 async function onlOut(force){const i=KB.i,o=ONL[i];if(!o){closeAcct();return}
@@ -2806,7 +2814,7 @@ async function openBoard(){show('lb',true);sfx('click',0,1);const el=$('lbl');el
   if(!res||!Array.isArray(res.top)){el.innerHTML='<p class="note">Die Bestenliste konnte nicht geladen werden. Prüfe dein Internet.</p><div class="row"><button type="button" class="ghost" id="lbr">Nochmal versuchen</button></div>';return}
   if(!res.top.length){el.innerHTML='<p class="note">Noch keine Einträge. Melde dich an und spiel eine Runde, dann stehst du hier.</p>';return}
   const mine=new Set(names.map(n=>n.toLowerCase()));
-  const row=e=>`<div class="lr${mine.has(String(e.n).toLowerCase())?' me':''}${e.r<=3?' m'+e.r:''}"><span class="lrk">${e.r}</span><span class="lrn">${esc(e.n)}</span><span class="lrh">${e.h}</span><span class="lrw">${e.w}</span><span class="lrl">${e.l}</span></div>`;
+  const row=e=>`<div class="lr${mine.has(String(e.n).toLowerCase())?' me':''}${e.r<=3?' m'+e.r:''}"><span class="lrk">${e.r}</span><span class="lrn">${esc(e.n)}${e.d?' <small class="dev">Entwickler</small>':''}</span><span class="lrh">${e.h}</span><span class="lrw">${e.w}</span><span class="lrl">${e.l}</span></div>`;
   const extra=(res.me||[]).filter(e=>!res.top.some(t=>String(t.n).toLowerCase()===String(e.n).toLowerCase()));
   el.innerHTML='<div class="lh"><span>Platz</span><span>Spieler</span><span>Treffer</span><span>Siege</span><span>Stufe</span></div>'+res.top.map(row).join('')+(extra.length?'<div class="lgap">…</div>'+extra.map(row).join(''):'')+`<p class="note">${res.total===1?'1 Spieler':res.total+' Spieler'} mit Konto.</p>`}
 $('lbb').addEventListener('click',openBoard);
@@ -2867,10 +2875,11 @@ function renderGar(){
     h='<div class="grid wgr">'+[...ALL].sort((x,y)=>WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';
     const sw=WD[GS.wi];h+=`<p class="note" id="wdesc">${sw?`<b>${sw.name}:</b> ${sw.d}`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung.`}</p>`}
   else if(CAT[GS.tab]){const C=CAT[GS.tab],own=a[C.own],eq=a[C.eq];
-    h=`<div class="grid${GS.tab==='title'?' tgr':''}">`+C.L.map(it=>{const o=own.includes(it.id),rc=RAR[it.rar],lab=o?(it.rar==='p'?'Stufe '+it.lv:rc[0]):it.rar==='p'?`Ab Stufe ${it.lv}`:rc[0]+' · Lootbox';
+    const CL=C.L.filter(it=>!it.ex||own.includes(it.id));
+    h=`<div class="grid${GS.tab==='title'?' tgr':''}">`+CL.map(it=>{const o=own.includes(it.id),rc=RAR[it.rar],lab=o?(it.rar==='p'?'Stufe '+it.lv:rc[0]):it.rar==='p'?`Ab Stufe ${it.lv}`:rc[0]+' · Lootbox';
       const art=GS.tab==='title'?`<span class="tt">${it.name}</span>`:cvs(96,58,`data-${GS.tab==='skin'?'psk':GS.tab==='trail'?'ptr':'pbm'}="${it.id}"`);
       return`<button class="it${o?'':' lock'}${eq===it.id?' on':''}" style="--rc:${rc[1]}" data-k="${GS.tab}" data-id="${it.id}"${o?'':' aria-disabled="true"'}>${eq===it.id?'<span class="tag">AN</span>':''}${art}${GS.tab==='title'?'':`<b>${it.name}</b>`}<small>${lab}</small></button>`}).join('')+'</div>';
-    h+=`<p class="note">${own.length} von ${C.L.length} gesammelt. Antippen zum Ausrüsten.${GS.tab==='trail'?' Die Spur sieht man hinter jedem deiner Schüsse.':GS.tab==='boom'?' So sehen die Explosionen deiner Schüsse aus.':GS.tab==='title'?' Der Titel steht unter deinem Namen im Menü, zu Rundenbeginn und am Ende.':''}</p>`}
+    h+=`<p class="note">${own.filter(id=>!C.D[id].ex).length} von ${C.L.filter(it=>!it.ex).length} gesammelt. Antippen zum Ausrüsten.${GS.tab==='trail'?' Die Spur sieht man hinter jedem deiner Schüsse.':GS.tab==='boom'?' So sehen die Explosionen deiner Schüsse aus.':GS.tab==='title'?' Der Titel steht unter deinem Namen im Menü, zu Rundenbeginn und am Ende.':''}</p>`}
   else if(GS.tab==='col'){h='<div class="sw lg">'+COLS.map((c,k)=>`<button data-c="${k}" style="--c:${c}" aria-label="Farbe ${k+1}" class="${a.col===k?'on':''}"></button>`).join('')+'</div><p class="note">Die Farbe zeigt, welcher Panzer dir gehört. Beide Spieler haben immer verschiedene Farben.</p>'}
   else{
     h=(STORE_OK?'':'<p class="warn" style="margin:0 0 10px">Hier kann das Spiel den Fortschritt nicht selbst speichern, zum Beispiel wenn es als lange Adresse geöffnet ist. Kopiere vor dem Schließen den Code und füge ihn beim nächsten Start hier wieder ein.</p>')+

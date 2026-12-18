@@ -14,6 +14,7 @@ Aufs iPhone oder iPad holen: den Link in Safari öffnen, dann Teilen und „Zum 
 | `config.js` | Adresse und Schlüssel für Online-Konten und Bestenliste |
 | `supabase-setup.sql` | richtet die Datenbank für Konten und Bestenliste ein |
 | `supabase-update-stufen.sql` | Update für bestehende Datenbanken: erlaubt Stufen bis 100 (einmal im SQL Editor ausführen) |
+| `supabase-update-entwickler.sql` | Exklusiver Titel „Entwickler“ nur für das Konto „Faddri“ (einmal im SQL Editor ausführen) |
 | `sw.js` | Offline-Speicher, damit das Spiel ohne Internet startet |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | App-Symbol für den Home-Bildschirm |
 | `fonts/` | Schriften, damit nichts aus dem Internet nachgeladen wird |

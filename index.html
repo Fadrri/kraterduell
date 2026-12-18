@@ -112,7 +112,7 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
  #menu .opts{display:contents}.opt.o{grid-area:oo}.opt.b{grid-area:ob}.mdesc{font-size:12px;margin-top:4px;min-height:0}.opt.z{grid-area:oz}.opt.m{grid-area:om}.opt.t{grid-area:ot}.opt.w{grid-area:ow}.opt.r{grid-area:or}
  #menu h1{font-size:28px}#menu .sub{display:none}
  .go{justify-content:flex-end;flex-wrap:nowrap}.go .big{min-height:46px;font-size:16px;padding:0 18px;white-space:nowrap}.go .ghost{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
- .pl{padding:7px 9px 8px}.nf{margin:2px 0 6px;padding:3px 6px 3px 9px;min-height:34px}#menu .pl .plh{font-size:11px;min-height:16px}.acc{padding:3px 7px 3px 3px;gap:7px}.acc canvas{width:50px;height:31px}.acc .ai{gap:3px}.acc .ai b{font-size:13px}.acc .ai small{font-size:11px}.acc .xb{height:5px}
+ .pl{padding:7px 9px 8px}.nf{margin:2px 0 6px;padding:3px 6px 3px 9px;min-height:34px}#menu .pl .plh{font-size:11px;min-height:16px}.acc{padding:3px 7px 3px 3px;gap:7px}.acc canvas{width:44px;height:28px}.acc .ai{gap:3px}.acc .ai b{font-size:13px}.acc .ai small{font-size:11px}.acc .xb{height:5px}
  .opts{gap:7px}.opt>span{margin-bottom:3px}.seg{gap:5px}.seg button{min-height:34px;padding:0 10px;font-size:14px;border-radius:10px}
 }
 .head{grid-area:head}
@@ -188,9 +188,9 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:
 /* accounts, garage, lootbox */
 .acc{position:relative;width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:rgba(0,0,0,.3);border:1.5px solid var(--line);border-radius:13px;padding:4px 8px 4px 4px}
 .acc:active{border-color:var(--pc)}
-.acc canvas{width:64px;height:40px;flex:none;border-radius:9px;background:rgba(0,0,0,.35)}
+.acc canvas{width:54px;height:34px;flex:none;border-radius:9px;background:rgba(0,0,0,.35)}
 .acc .ai{flex:1;display:flex;flex-direction:column;gap:4px;line-height:1.1;overflow:hidden}
-.acc .ai b{font-size:14px;font-weight:800;white-space:nowrap}
+.acc .ai b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acc .ai small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acc .chev{font-size:24px;line-height:1;color:var(--pc);flex:none}
 .acc>em,.gbtn em{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#ffe62b;color:#05030f;font:900 12px/21px 'Exo 2',sans-serif;font-style:normal;text-align:center;box-shadow:0 0 10px #ffe62b}
@@ -250,7 +250,7 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:
 .sv .row{justify-content:flex-start;align-items:center}
 textarea{width:100%;resize:vertical;font:600 13px/1.35 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.45);border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;-webkit-user-select:text;user-select:text;word-break:break-all;touch-action:auto}
 textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
-#box{background:rgba(3,2,10,.86);z-index:7}
+#box{background:rgba(3,2,10,.95);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:7}
 .bxw{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,560px);text-align:center}
 #bxh{font:900 clamp(17px,2.6vw,23px)/1.15 var(--fh);color:#fff;text-shadow:0 0 10px var(--pc)}
 #bxc{width:min(92vw,540px);height:min(46vh,320px);touch-action:manipulation;cursor:pointer}
@@ -455,7 +455,7 @@ textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
       <li><b>Kisten:</b> Fallen ab und zu vom Himmel. Hinfahren oder abschießen: Sie geben einen Extraschuss oder Reparatur.</li>
       <li><b>Sieg:</b> Im Duell verliert, wer zuerst auf 0 Lebenspunkte fällt. Eigene Explosionen treffen auch dich, tiefe Stürze kosten Leben.</li>
       <li><b>Modi:</b> <i>Duell</i> ist der Klassiker. <i>Punktejagd:</i> Keiner wird zerstört, jeder Schaden bringt Punkte, nach 8 Schüssen pro Spieler zählt der Punktestand. <i>Abpraller:</i> Nur Schüsse, die vorher an einer Wand oder einem goldenen Ring abgeprallt sind, richten Schaden an. <i>Tauziehen:</i> Eine gemeinsame Ladung startet bei 50 : 50, Treffer ziehen sie zu dir; wer 100 % hat, gewinnt. <i>Salve:</i> Beide zielen nacheinander, dann fliegen beide Schüsse gleichzeitig. Wer zuerst zielt, wechselt jede Salve. <i>Kraterball:</i> Panzerfußball ohne Schaden. Explosionen schubsen den Neonball, in jeder Seitenwand steckt ein Tor. Wer zuerst 3 Tore hat, gewinnt die Runde. Den Ball kannst du auch mit dem Panzer schieben.</li>
-      <li><b>Bot:</b> Im Menü kann Spieler 2 ein Computergegner sein: Leicht, Mittel, Schwer oder Profi. Gegen Leicht gibt es halbe XP und keine Siegerbox, gegen Profi ein Viertel mehr XP.</li>
+      <li><b>Bot:</b> Im Menü kann Spieler 2 ein Computergegner sein: Leicht, Mittel, Schwer oder Profi. Gegen Leicht gibt es halbe XP und keine Siegerbox, gegen Mittel drei Viertel der XP, gegen Schwer volle XP und gegen Profi ein Viertel mehr XP.</li>
       <li><b>Konten:</b> Tippe auf deinen Namen. In der Online-Version meldest du dich mit Name und 4-stelliger PIN an oder legst ein neues Konto an. Dann wird dein Fortschritt online gespeichert, und du stehst in der Bestenliste. Ohne Anmeldung spielst du als Gast, der Fortschritt bleibt auf diesem Gerät.</li>
       <li><b>Bestenliste:</b> Zählt die Treffer aller Spieler mit Konto. Ein Treffer ist ein Schuss, der den Gegner erwischt, in Kraterball ein Schuss, der den Ball bewegt.</li>
       <li><b>Stufen:</b> Schaden, gewonnene Runden und jedes Duell bringen XP. Es gibt 100 Stufen, und jede schaltet etwas frei. Am Anfang hast du 8 Startwaffen, weitere 26 Waffen kommen mit den Stufen dazu, je höher, desto stärker. Dazu gibt es Skins, Spuren, Explosionen, Titel und Lootboxen. Alles siehst du in der Garage unter „Stufen“ und „Waffen“.</li>
@@ -801,6 +801,12 @@ function fixAcc(v,i){const a=newAcc(i);if(!v||typeof v!=='object')return a;
 // developer title: only given when the server marks the online account as developer
 function setDev(a,on){if(!a)return a;a.titles=a.titles.filter(id=>id!=='dev');if(a.title==='dev')a.title='neu';
   if(on){a.titles.push('dev');if(a.devEq||!a.devHad){a.title='dev';a.devEq=true;a.devHad=true}}return a}
+// two devices on one account: never let an older copy overwrite newer progress from the server
+function mergeAcc(loc,srv){const hi=srv.xp>loc.xp?srv:loc,lo=hi===srv?loc:srv,u=(x,y)=>[...new Set([...x,...y])];
+  hi.skins=u(hi.skins,lo.skins);hi.trails=u(hi.trails,lo.trails);hi.booms=u(hi.booms,lo.booms);hi.titles=u(hi.titles,lo.titles);
+  hi.pass=Math.max(hi.pass,lo.pass);hi.bonus=Math.max(hi.bonus,lo.bonus);for(const k in hi.st)hi.st[k]=Math.max(hi.st[k]||0,lo.st[k]||0);
+  if(hi===srv){hi.skin=loc.skin;hi.trail=loc.trail;hi.boom=loc.boom;hi.title=loc.title;hi.col=loc.col;hi.devEq=loc.devEq;hi.devHad=loc.devHad}
+  return hi}
 function fixCols(){if(A[0].col===A[1].col)A[1].col=(A[0].col+1)%COLS.length}
 function loadA(){let v=null;try{v=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
   if(Array.isArray(v)&&v.length===2)return v.map(fixAcc);
@@ -852,6 +858,9 @@ async function doSync(){let fail=false,more=false;
   for(const i of [0,1]){const o=ONL[i];if(!o||o.bad||!pend(o))continue;
     const h=Math.min(120,o.p.h),w=Math.min(3,o.p.w),g=Math.min(3,o.p.g),v=o.v;
     SY.st[i]='sync';syncUI();
+    {const me=await rpc('kd_me',{p_token:o.tok});if(ONL[i]!==o)continue;
+     if(me&&me.ok&&me.data){const srv=unpackAcc(me.data,i,me.name),old=A[i];if(srv.xp>old.xp||srv.skins.length+srv.trails.length+srv.booms.length+srv.titles.length>old.skins.length+old.trails.length+old.booms.length+old.titles.length){const hits=old.st.hits;A[i]=setDev(mergeAcc(old,srv),!!me.dev);A[i].st.hits=hits;o.d=packAcc(A[i])}}
+     else if(me&&me.err==='session'){o.bad=true;SY.st[i]='bad';continue}}
     const res=await rpc('kd_save',{p_token:o.tok,p_data:o.d,p_hits:h,p_wins:w,p_games:g},true);
     if(res&&res.ok){o.p.h-=h;o.p.w-=w;o.p.g-=g;o.sv=v;if(pend(o)){more=true;SY.st[i]='sync'}else SY.st[i]='ok'}
     else if(res&&res.err==='session'){o.bad=true;SY.st[i]='bad'}
@@ -869,7 +878,7 @@ async function onlStart(){if(!ON)return;
     else SY.st[i]='off'}
   const c1=A[1].col;fixCols();if(A[1].col!==c1)saveA();saveOnl();syncUI();schedSync(500)}
 addEventListener('online',()=>schedSync(200));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(ONL[0]||ONL[1]))syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!(ONL[0]||ONL[1]))return;if(document.hidden)syncNow();else if(!M)onlStart()});
 const NAME_RE=/^[A-Za-zÄÖÜäöüß0-9 ._-]$/;
 function cleanName(v){return String(v).replace(/\s+/g,' ').trim()}
 function isDefName(v){return /^Spieler [12]$/.test(cleanName(v))}
@@ -2795,7 +2804,7 @@ addEventListener('keydown',e=>{
   if(!$('lb').classList.contains('hide')){if(e.key==='Escape')show('lb',false);return}
   if(!$('snd').classList.contains('hide')){if(e.key==='Escape'||e.key==='Enter')show('snd',false);return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  if(e.key==='Escape'){if(BX.open){if(BX.ph!=='shake')closeBox();return}if(GS.open){closeGarage();return}}
+  if(e.key==='Escape'){if(BX.open){if(BX.ph!=='shake')closeBox();return}if(GS.open){closeGarage();return}if(!$('help').classList.contains('hide')){show('help',false);return}}
   if(!$('hand').classList.contains('hide')&&(e.key===' '||e.key==='Enter')){e.preventDefault();$('hgo').click();return}
   if(!R||R.demo)return;
   const k=e.key;
@@ -2949,8 +2958,8 @@ function menuPrev(){for(const i of [0,1]){const cv=$('tk'+i),bot=i===1&&S.bot>0;
 
 /* accounts in the menu */
 function accUI(){for(const i of [0,1]){const a=A[i],inf=lvInfo(a.xp),col=COLS[a.col],pl=$('pl'+i);pl.style.setProperty('--pc',col);pl.style.setProperty('--pcg',col+'55');
-  $('lv'+i).textContent='Stufe '+inf.L+' · '+(TID[a.title]||TID.neu).name;$('xb'+i).style.width=Math.round(inf.into/inf.need*100)+'%';
-  $('bx'+i).textContent=a.boxes?(a.boxes===1?'1 Lootbox':a.boxes+' Lootboxen'):'Garage';
+  $('lv'+i).textContent='Stufe '+inf.L;$('xb'+i).style.width=Math.round(inf.into/inf.need*100)+'%';
+  $('bx'+i).textContent=a.boxes?(a.boxes===1?'1 Box':a.boxes+' Boxen'):(TID[a.title]||TID.neu).name;
   $('bb'+i).textContent=a.boxes?String(a.boxes):'';
   const bot=i===1&&S.bot>0,nb=$('n'+i),o=ONL[i],tg=$('ns'+i);pl.classList.toggle('bot',bot);pl.classList.toggle('onl',!!o&&!bot);nb.disabled=bot;$('gar'+i).disabled=bot;
   if(bot){const B=BOTS[S.bot];$('lv'+i).textContent='Bot · '+B.lab;$('bx'+i).textContent='Computergegner';$('bb'+i).textContent='';$('nt'+i).textContent=B.name;tg.textContent='Bot';tg.className='';$('gar'+i).setAttribute('aria-label','Spieler 2 ist ein Bot');nb.setAttribute('aria-label','Spieler 2 ist ein Bot')}
@@ -2975,7 +2984,7 @@ function renderGar(){
   if(GS.tab==='lv'){
     h='<div class="pass">';
     for(let L=1;L<=LMAX;L++){const R0=LVR[L],got=a.pass>=L,nx=L===inf.L+1,main=L===1?{t:'weap',id:'kanone'}:R0.find(q=>q.t!=='box')||R0[0],nb=R0.filter(q=>q.t==='box').length-(main.t==='box'?1:0);
-      const nm=L===1?'8 Startwaffen':(main.t==='box'?'Lootbox':main.t==='weap'?WD[main.id].name:CAT[main.t].D[main.id].name)+(nb?' + Lootbox':'');
+      const nm=L===1?'8 Startwaffen'+(R0.some(q=>q.t==='box')?' + Lootbox':''):(main.t==='box'?'Lootbox':main.t==='weap'?WD[main.id].name:CAT[main.t].D[main.id].name)+(nb?' + Lootbox':'');
       const kind=L===1?'Start':main.t==='box'?'':main.t==='weap'?'Waffe':CAT[main.t].name;
       h+=`<div class="pt${got?' got':nx?' nx':' lk'}${main.t==='weap'?' wp':''}"><small>Stufe ${L}</small>${lvIc(main)}<b>${nm}</b>${kind?`<i>${kind}</i>`:''}</div>`}
     h+=`</div><p class="note">XP gibt es für Schaden, gewonnene Runden und jedes Duell. Jede Stufe schaltet etwas frei, jede 5. Stufe bringt zusätzlich eine Lootbox. Nach Stufe ${LMAX} gibt es alle ${BON} XP eine Bonus-Lootbox.</p>`}
@@ -3013,7 +3022,11 @@ function garPrev(){const cv=$('gpv');if(!cv.width)return;const a=A[GS.i],col=COL
 function copyCode(){const ta=$('scode'),m=$('smsg'),ok=()=>{m.textContent='Kopiert!'},sel=()=>{ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}};
   const fb=()=>{try{sel();if(document.execCommand('copy')){ok();return}}catch(e){}sel();m.textContent='Markiert. Jetzt „Kopieren“ wählen.'};
   try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(ta.value).then(ok,fb);else fb()}catch(e){fb()}}
-function loadCode(){const v=parseCode($('sin').value);if(!v){$('lmsg').textContent='Dieser Code passt nicht.';return}
+function loadCode(){const raw=$('sin').value,v=parseCode(raw);if(!v){GS.lc=null;$('lmsg').textContent='Dieser Code passt nicht.';return}
+  const gi=[0,1].filter(i=>!ONL[i]);
+  if(gi.length&&!(GS.lc&&GS.lc.raw===raw&&performance.now()-GS.lc.t<8000)){GS.lc={raw,t:performance.now()};$('sload').textContent='Wirklich laden?';
+    $('lmsg').textContent='Ersetzt '+gi.map(i=>`${A[i].name} (Stufe ${lvInfo(A[i].xp).L}) durch Stufe ${lvInfo(v[i].xp).L}`).join(' und ')+'. Nochmal tippen zum Bestätigen.';sfx('click',0,1);return}
+  GS.lc=null;
   let k=0;for(const i of [0,1])if(!ONL[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k===2?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Beide Spieler sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
 $('gx').addEventListener('click',closeGarage);
 $('gopen').addEventListener('click',()=>openBox(GS.i,'gar'));
@@ -3037,7 +3050,7 @@ function tapBox(){if(!BX.open||BX.ph!=='idle')return;const res=rollBox(A[BX.i]);
 function closeBox(){BX.open=false;show('box',false);if(GS.open)renderGar();accUI();if(!$('end').classList.contains('hide'))endRows()}
 function boxReveal(){const r=BX.res,a=A[BX.i],it=CAT[r.t]?CAT[r.t].D[r.id]:null,rc=RAR[r.rar][1];
   $('bxi').style.setProperty('--rc',rc);
-  $('bxi').innerHTML=it?`<small>${RAR[it.rar][0]}</small><b>${it.name}</b><span>${CAT[r.t].long}<em>NEU!</em></span>`:`<small>Alles gesammelt</small><b>+${r.n} XP</b><span>Du hast schon alles aus den Lootboxen.</span>`;
+  $('bxi').innerHTML=it?`<small>${RAR[it.rar][0]}</small><b>${it.name}</b><span>${CAT[r.t].long}<em>NEU!</em></span>`:`<small>Alles gesammelt</small><b>+${r.n} XP</b><span>${r.got&&r.got.length?`Stufe ${lvInfo(a.xp).L} erreicht! Neu: ${r.got.map(rwName).join(', ')}`:'Du hast schon alles aus den Lootboxen.'}</span>`;
   let h=it?'<button class="big" id="bxeq">Ausrüsten</button>':'';
   if(a.boxes>0)h+=`<button class="ghost" id="bxnx">Nächste öffnen (${a.boxes})</button>`;
   h+='<button class="ghost" id="bxx">Fertig</button>';$('bxb').innerHTML=h;

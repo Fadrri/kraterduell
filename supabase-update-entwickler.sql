@@ -1,5 +1,6 @@
 -- Kraterduell: Exklusiver Titel „Entwickler“ nur für das Konto „Faddri“
 -- Einmal komplett in den Supabase SQL Editor einfügen und auf „Run“ tippen.
+-- Behebt außerdem: Nach einer abgelaufenen PIN-Sperre gibt es wieder 5 Versuche.
 -- Konten, Fortschritt und Bestenliste bleiben erhalten. Wer Entwickler ist, steht nur hier
 -- in der Datenbank. Im Spiel kann sich das niemand selbst geben.
 
@@ -19,6 +20,11 @@ begin
   if not found then return json_build_object('ok', false, 'err', 'unknown'); end if;
   if pl.locked_until is not null and pl.locked_until > now() then
     return json_build_object('ok', false, 'err', 'locked', 'wait', ceil(extract(epoch from pl.locked_until - now())));
+  end if;
+  -- Sperre abgelaufen: wieder volle 5 Versuche
+  if pl.locked_until is not null then
+    update public.kd_players set fails = 0, locked_until = null where id = pl.id;
+    pl.fails := 0;
   end if;
   if coalesce(p_pin, '') !~ '^[0-9]{4}$' or crypt(p_pin, pl.pin_hash) <> pl.pin_hash then
     update public.kd_players

@@ -231,6 +231,7 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:
 .it b{font-size:14px;font-weight:800;line-height:1.15}
 .it small{font-size:12px;color:var(--rc);font-weight:800}
 .it.lock{opacity:.45}.it.lock canvas{filter:grayscale(1) brightness(.75)}
+.it.lock.pv{opacity:.9;border-style:dashed;border-color:var(--rc)}.it.lock.pv canvas{filter:none}
 .it.on{border-color:var(--rc);background:rgba(255,255,255,.09);box-shadow:0 0 14px var(--rc)}
 .it .tag{position:absolute;top:5px;right:6px;font-size:11px;font-weight:900;color:#05030f;background:var(--rc);border-radius:6px;padding:1px 6px}
 .pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px}
@@ -897,7 +898,12 @@ function syncText(i){const o=ONL[i];if(!o)return'';if(o.bad)return'Die Anmeldung
 /* audio */
 let AC=null,NB=null,NB4=null,MG=null,MU=null,AMB=null,REV=null,DLY=null,lastBoom=0,lastWall=0;
 function vols(){if(!AC)return;const t=AC.currentTime,m=S.mute?0:1;MG.gain.setTargetAtTime(.55*S.vs*m,t,.04);MU.gain.setTargetAtTime(.6*S.vm*m,t,.08);AMB.gain.setTargetAtTime(.6*S.vs*m,t,.2)}
-function unlockAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
+// iOS only lets audio start inside a real user activation (touchend/click/keydown, not a touch pointerdown),
+// and the context only truly wakes once a sound is started in that same gesture: play one silent sample then.
+function unlockAudio(e){try{if(e&&e.type==='pointerdown'&&e.pointerType!=='mouse')return;
+  if(AC&&AC.state==='running')return;
+  if(AC&&AC.state==='closed')AC=null;
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();AC.onstatechange=()=>{if(AC&&AC.state==='running')vols()};
     const CMP=AC.createDynamicsCompressor();CMP.threshold.value=-10;CMP.knee.value=8;CMP.ratio.value=4;CMP.attack.value=.004;CMP.release.value=.2;CMP.connect(AC.destination);
     MG=AC.createGain();MU=AC.createGain();AMB=AC.createGain();for(const g of [MG,MU,AMB]){g.gain.value=0;g.connect(CMP)}
     const sr=AC.sampleRate,mk=(sec,ch)=>{const b=AC.createBuffer(ch,sr*sec|0,sr);for(let c=0;c<ch;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return b};
@@ -907,7 +913,8 @@ function unlockAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAud
     const rg=AC.createGain();rg.gain.value=.42;REV.connect(rg);rg.connect(MU);
     DLY=AC.createDelay(1.5);DLY.delayTime.value=.39;const fb=AC.createGain(),df=AC.createBiquadFilter(),dg=AC.createGain();fb.gain.value=.36;df.type='lowpass';df.frequency.value=2300;dg.gain.value=.55;DLY.connect(df);df.connect(fb);fb.connect(DLY);df.connect(dg);dg.connect(MU);
     vols()}
-  if(AC.state!=='running')AC.resume()}catch(e){}}
+  const b=AC.createBuffer(1,1,AC.sampleRate),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);
+  const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
 function tone(type,f0,f1,dur,vol,t0=0){const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.03)}
 function noise(dur,vol,ft,f0,f1,t0=0){const t=AC.currentTime+t0,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.3);s.stop(t+dur+.03)}
 function sfx(k,r=30,ui=false){if(!AC||S.mute||AC.state!=='running')return;if(!ui&&(!R||R.demo))return;try{switch(k){
@@ -1933,10 +1940,12 @@ function tankPhys(t,dt){
 function drive(t,dir,dt){
   if(!t.alive||t.falling||t.fuel<=0)return;
   const st=66*dt,nx=clamp(t.x+dir*st,14,W-14);if(nx===t.x)return;
+  // the tracks climb small steps and bumps (up to 9 px); only walls and slopes steeper than ~58° over the hull stop the tank
   const cy=Math.round(t.y);if(solid(nx,cy-10))return;
-  let ny=cy-9;while(ny<cy+6&&!solid(nx,ny))ny++;
-  if(ny>=cy+6)ny=cy;
-  if(cy-ny>st*1.8+.7)return;
+  let ny=cy-9;while(ny<cy+8&&!solid(nx,ny))ny++;
+  if(ny>=cy+8)ny=cy;
+  if(ny<cy){if(surf(nx-dir*9,ny)-surf(nx+dir*9,ny)>29)return;
+    if(cy-ny>3){t.y=cy-3;return}}
   t.x=nx;t.y=ny;t.fuel=Math.max(0,t.fuel-st*.75);
   if(Math.random()<.3)part(t.x-dir*16,t.y-2,-dir*rnd(10,40),rnd(-40,-10),rnd(.2,.4),1.4,t.col,'f');
 }
@@ -2197,10 +2206,10 @@ function g3TankTex(o,t,sk,P,S3,dead,oc){const c=o.cv.getContext('2d'),col=dead?'
     if(!dead&&pt.k==='hull'){c.fillStyle=oc;c.globalAlpha=.6;c.fillRect(P.stripe[0],P.stripe[1],P.stripe[2],P.stripe[3]);c.globalAlpha=1}
     if(!dead&&pt.k==='dome'){c.fillStyle='#ffffff';rr(c,P.hatch[0],P.hatch[1],P.hatch[2],P.hatch[3],1);c.fill();if(pt.round){const a=pt.round;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.3;c.beginPath();c.arc(a[0],a[1],a[2]*.7,Math.PI*1.1,Math.PI*1.42);c.stroke()}}
     c.strokeStyle=oc;c.lineWidth=pt.round?2.2:2.8;c.stroke(path);c.restore()})}
-function g3TankMesh(t,i){const sk=t.sk||SKD.std,P=SHP[sk.shape]||SHP.std,S3=sh3(sk.shape),dead=!t.alive,oc=dead?'#4a4462':skinCol(sk,t),gl=G3.gl;
+function g3TankMesh(t,i,gl=G3.gl,TK=G3.tk){const sk=t.sk||SKD.std,P=SHP[sk.shape]||SHP.std,S3=sh3(sk.shape),dead=!t.alive,oc=dead?'#4a4462':skinCol(sk,t);
   const ly=P.lift&&!dead?P.lift+Math.sin(TT*3.2+(t.i||0)*2)*1.3:0,a=dead?-.5:aimRad(t),rec=t.recoil*5,jx=t.hurtT>0&&!RM?Math.sin(TT*95)*t.hurtT*6:0;
-  let o=G3.tk[i];
-  if(!o){o=G3.tk[i]={cv:document.createElement('canvas'),tx:gl.createTexture(),b:gl.createBuffer(),tkey:'',mkey:'',dr:[]};gl.bindTexture(gl.TEXTURE_2D,o.tx);
+  let o=TK[i];
+  if(!o){o=TK[i]={cv:document.createElement('canvas'),tx:gl.createTexture(),b:gl.createBuffer(),tkey:'',mkey:'',dr:[]};gl.bindTexture(gl.TEXTURE_2D,o.tx);
     for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v)}
   const np=S3.parts.length,anim=!dead&&(G3ANIM.has(sk.paint)||sk.paint==='regenbogen'),tkey=[sk.id,dead,oc,t.col,np,anim?Math.floor(TT*20):0].join('|');
   if(o.tkey!==tkey){o.tkey=tkey;const w=Math.ceil(TKU[2]*TKS),h=Math.ceil(TKU[3]*TKS*np);if(o.cv.width!==w||o.cv.height!==h){o.cv.width=w;o.cv.height=h}
@@ -2249,6 +2258,30 @@ function g3Tanks(r,use){const gl=G3.gl,P=G3.P.mesh;use(P);gl.activeTexture(gl.TE
     for(const d of o.dr){if(!d.n)continue;gl.uniform1f(P.u.uMode,d.m);gl.uniform2fv(P.u.uDp,[d.dp,d.rd]);
       gl.uniform3fv(P.u.uC,d.m===2?[body[0]*.8,body[1]*.8,body[2]*.8]:d.rd?[body[0]*.6,body[1]*.6,body[2]*.6]:body);gl.drawArrays(gl.TRIANGLES,d.s,d.n)}})}
 function g3Attr(gl,pr,sizes){const st=sizes.reduce((a,b)=>a+b,0)*4;let off=0;for(let i=0;i<8;i++){if(i<sizes.length){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,sizes[i],gl.FLOAT,false,st,off);off+=sizes[i]*4}else gl.disableVertexAttribArray(i)}}
+// garage: the same 3D tank meshes, drawn by a small separate WebGL canvas into the 2D preview canvases of the tank list
+const PV3={gl:null,fail:false,tk:{},n:0};
+const PV3V=`precision highp float;attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;uniform vec3 uCt;uniform vec2 uR;uniform vec3 uS;varying vec3 vP;varying vec3 vN;varying vec2 vU;
+vec3 rot(vec3 p){float cb=cos(uR.y),sb=sin(uR.y),ca=cos(uR.x),sa=sin(uR.x);p=vec3(p.x*cb+p.z*sb,p.y,-p.x*sb+p.z*cb);return vec3(p.x,p.y*ca+p.z*sa,-p.y*sa+p.z*ca);}
+void main(){vec3 q=rot(aP-uCt);vP=vec3(0.0,0.0,-9999.0);vN=rot(aN);vU=aU;float w=(uS.z-q.z)/uS.z;gl_Position=vec4(q.x*uS.x,-q.y*uS.y+0.06*w,-q.z/80.0*w,w);}`;
+function pv3Init(){if(PV3.gl||PV3.fail)return PV3.gl;
+  try{const el=document.createElement('canvas'),gl=el.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true,stencil:false,preserveDrawingBuffer:false});if(!gl)throw new Error('no webgl');
+    PV3.P=g3Prog(gl,PV3V,G3SRC.meshF,['aP','aN','aU']);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);PV3.el=el;PV3.gl=gl;
+    el.addEventListener('webglcontextlost',e=>{e.preventDefault();PV3.gl=null;PV3.tk={}});el.addEventListener('webglcontextrestored',()=>{PV3.fail=false;if(GS.open)renderGar()})}
+  catch(e){PV3.fail=true;PV3.gl=null}return PV3.gl}
+// yaw: turn around the vertical axis (kept within ±0.7 so the open back of the mesh stays hidden), returns false without WebGL
+function tank3Prev(cv,sk,col,i=0,yaw=-.42){if(!cv.width)return true;const gl=pv3Init();if(!gl)return false;
+  const w=cv.width,h=cv.height,el=PV3.el;if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+  const t=fakeTank(i,0,0,col,30);t.sk=sk;const key=sk.id+'|'+col+'|'+i;
+  const o=g3TankMesh(t,key,gl,PV3.tk),oc=o.oc,body=[.05+oc[0]*.2,.04+oc[1]*.2,.09+oc[2]*.2],P=PV3.P,s=Math.min(w/70,h/47);
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(P.p);gl.uniform3fv(P.u.uCt,[0,-15,-18]);gl.uniform2fv(P.u.uR,[.38,yaw]);gl.uniform3fv(P.u.uS,[2*s/w,2*s/h,190]);
+  gl.activeTexture(gl.TEXTURE0);gl.uniform1i(P.u.uT,0);gl.uniform1i(P.u.uNL,0);gl.uniform1f(P.u.uF,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,o.b);g3Attr(gl,P,[3,3,2]);gl.bindTexture(gl.TEXTURE_2D,o.tx);gl.uniform3fv(P.u.uO,oc);
+  for(const d of o.dr){if(!d.n)continue;gl.uniform1f(P.u.uMode,d.m);gl.uniform2fv(P.u.uDp,[d.dp,d.rd]);
+    gl.uniform3fv(P.u.uC,d.m===2?[body[0]*.8,body[1]*.8,body[2]*.8]:d.rd?[body[0]*.6,body[1]*.6,body[2]*.6]:body);gl.drawArrays(gl.TRIANGLES,d.s,d.n)}
+  const c=prevCtx(cv),g=c.createRadialGradient(w/2,h*.8,0,w/2,h*.8,w*.42);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');
+  c.fillStyle=g;c.save();c.translate(w/2,h*.8);c.scale(1,.22);c.beginPath();c.arc(0,0,w*.42,0,TAU);c.restore();c.fill();
+  c.drawImage(el,0,0);return true}
 function g3Render(sx,sy){const gl=G3.gl,r=R;if(!gl)return;const T0=performance.now();
   if(G3.tref!==tiles||G3.tex.length!==tiles.length)g3Reset();
   g3Tex();
@@ -2771,7 +2804,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!R||R.demo)return;leaveOve
   if(e.ctrlKey||(!e.shiftKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))){const wx=(e.clientX-view.ox)/view.s,wy=(e.clientY-view.oy)/view.s;cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0015),view.sMin/view.s0,1.8);const s=clamp(view.s0*cam.z,view.sMin,view.s0*1.8);cam.x=wx-(e.clientX-view.sw/2)/s;cam.y=wy-(e.clientY-view.sh/2)/s}
   else cam.x+=(e.deltaX||e.deltaY)/view.s;
   cam.tx=cam.x;cam.ty=cam.y;cam.manual=true},{passive:false});
-for(const ev of ['pointerdown','touchend','click'])document.addEventListener(ev,unlockAudio,true);
+for(const ev of ['pointerdown','pointerup','touchend','mousedown','click','keydown'])document.addEventListener(ev,unlockAudio,true);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 let rep=null,rept=null;
@@ -2985,8 +3018,8 @@ function accUI(){for(const i of [0,1]){const a=A[i],inf=lvInfo(a.xp),col=COLS[a.
   if(R&&R.demo&&R.tanks[i])R.tanks[i].col=col}}
 
 /* garage */
-const GS={open:false,i:0,tab:'lv',wi:''};
-function openGarage(i){GS.open=true;GS.i=i;show('gar',true);renderGar();$('gcard').scrollTop=0;sfx('click',0,1)}
+const GS={open:false,i:0,tab:'lv',wi:'',ps:''};
+function openGarage(i){GS.open=true;GS.i=i;GS.ps='';show('gar',true);renderGar();$('gcard').scrollTop=0;sfx('click',0,1)}
 function closeGarage(){GS.open=false;show('gar',false);accUI()}
 function renderGar(){
   const i=GS.i,a=A[i],col=COLS[a.col],card=$('gcard');card.style.setProperty('--pc',col);card.style.setProperty('--pcg',col+'77');
@@ -3007,14 +3040,15 @@ function renderGar(){
       h+=`<div class="pt${got?' got':nx?' nx':' lk'}${main.t==='weap'?' wp':''}"><small>Stufe ${L}</small>${lvIc(main)}<b>${nm}</b>${kind?`<i>${kind}</i>`:''}</div>`}
     h+=`</div><p class="note">XP gibt es für Schaden, gewonnene Runden und jedes Duell. Jede Stufe schaltet etwas frei, jede 5. Stufe bringt zusätzlich eine Lootbox. Nach Stufe ${LMAX} gibt es alle ${BON} XP eine Bonus-Lootbox.</p>`}
   else if(GS.tab==='weap'){const ul=wUnl(inf.L);
-    h='<div class="grid wgr">'+[...ALL].sort((x,y)=>WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';
+    h='<div class="grid wgr">'+[...ALL].sort((x,y)=>(ul.includes(y)-ul.includes(x))||WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';
     const sw=WD[GS.wi];h+=`<p class="note" id="wdesc">${sw?`<b>${sw.name}:</b> ${sw.d}`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung.`}</p>`}
   else if(CAT[GS.tab]){const C=CAT[GS.tab],own=a[C.own],eq=a[C.eq];
-    const CL=C.L.filter(it=>!it.ex||own.includes(it.id));
+    const CL=C.L.filter(it=>!it.ex||own.includes(it.id)).sort((x,y)=>own.includes(y.id)-own.includes(x.id));
+    const pv=GS.tab==='skin'&&GS.ps&&!own.includes(GS.ps)?C.D[GS.ps]:null;
     h=`<div class="grid${GS.tab==='title'?' tgr':''}">`+CL.map(it=>{const o=own.includes(it.id),rc=RAR[it.rar],lab=o?(it.rar==='p'?'Stufe '+it.lv:rc[0]):it.rar==='p'?`Ab Stufe ${it.lv}`:rc[0]+' · Lootbox';
       const art=GS.tab==='title'?`<span class="tt">${it.name}</span>`:cvs(96,58,`data-${GS.tab==='skin'?'psk':GS.tab==='trail'?'ptr':'pbm'}="${it.id}"`);
-      return`<button class="it${o?'':' lock'}${eq===it.id?' on':''}" style="--rc:${rc[1]}" data-k="${GS.tab}" data-id="${it.id}"${o?'':' aria-disabled="true"'}>${eq===it.id?'<span class="tag">AN</span>':''}${art}${GS.tab==='title'?'':`<b>${it.name}</b>`}<small>${lab}</small></button>`}).join('')+'</div>';
-    h+=`<p class="note">${own.filter(id=>!C.D[id].ex).length} von ${C.L.filter(it=>!it.ex).length} gesammelt. Antippen zum Ausrüsten.${GS.tab==='trail'?' Die Spur sieht man hinter jedem deiner Schüsse.':GS.tab==='boom'?' So sehen die Explosionen deiner Schüsse aus.':GS.tab==='title'?' Der Titel steht unter deinem Namen im Menü, zu Rundenbeginn und am Ende.':''}</p>`}
+      return`<button class="it${o?'':' lock'}${eq===it.id?' on':''}${pv&&pv.id===it.id?' pv':''}" style="--rc:${rc[1]}" data-k="${GS.tab}" data-id="${it.id}"${o||GS.tab==='skin'?'':' aria-disabled="true"'}>${eq===it.id?'<span class="tag">AN</span>':''}${art}${GS.tab==='title'?'':`<b>${it.name}</b>`}<small>${lab}</small></button>`}).join('')+'</div>';
+    h+=`<p class="note">${pv?`<b>${pv.name}:</b> ${pv.rar==='p'?`schaltest du mit Stufe ${pv.lv} frei.`:`steckt in Lootboxen (${RAR[pv.rar][0]}).`} `:''}${own.filter(id=>!C.D[id].ex).length} von ${C.L.filter(it=>!it.ex).length} gesammelt. Antippen zum Ausrüsten.${GS.tab==='skin'?' Gesperrte Panzer antippen, um sie dir anzusehen.':''}${GS.tab==='trail'?' Die Spur sieht man hinter jedem deiner Schüsse.':GS.tab==='boom'?' So sehen die Explosionen deiner Schüsse aus.':GS.tab==='title'?' Der Titel steht unter deinem Namen im Menü, zu Rundenbeginn und am Ende.':''}</p>`}
   else if(GS.tab==='col'){h='<div class="sw lg">'+COLS.map((c,k)=>`<button data-c="${k}" style="--c:${c}" aria-label="Farbe ${k+1}" class="${a.col===k?'on':''}"></button>`).join('')+'</div><p class="note">Die Farbe zeigt, welcher Panzer dir gehört. Beide Spieler haben immer verschiedene Farben.</p>'}
   else{
     h=(STORE_OK?'':'<p class="warn" style="margin:0 0 10px">Hier kann das Spiel den Fortschritt nicht selbst speichern, zum Beispiel wenn es als lange Adresse geöffnet ist. Kopiere vor dem Schließen den Code und füge ihn beim nächsten Start hier wieder ein.</p>')+
@@ -3024,12 +3058,14 @@ function renderGar(){
 <h3>Code laden</h3><textarea id="sin" rows="2" placeholder="Code hier einfügen" autocomplete="off" spellcheck="false"></textarea>
 <div class="row"><button class="ghost" id="sload">Laden</button><span class="note" id="lmsg" style="margin:0"></span></div></div>`}
   $('gbody').innerHTML=h;
-  for(const c of $('gbody').querySelectorAll('canvas[data-psk]'))tankPrev(c,SKD[c.dataset.psk],col,i);
+  for(const c of $('gbody').querySelectorAll('canvas[data-psk]')){const sk=SKD[c.dataset.psk];if(GS.tab!=='skin'||!tank3Prev(c,sk,col,i))tankPrev(c,sk,col,i)}
   for(const c of $('gbody').querySelectorAll('canvas[data-ptr]'))trailPrev(c,c.dataset.ptr,col);
   for(const c of $('gbody').querySelectorAll('canvas[data-pbm]'))boomPrev(c,c.dataset.pbm,col);
   sizeCv($('gpv'));
 }
-function garPrev(){const cv=$('gpv');if(!cv.width)return;const a=A[GS.i],col=COLS[a.col],c=prevCtx(cv),w=cv.width,h=cv.height,sc=h/72;c.setTransform(sc,0,0,sc,0,0);
+function garSpin(){if(GS.tab!=='skin'||PV3.fail)return;const a=A[GS.i],id=GS.ps&&!a.skins.includes(GS.ps)?GS.ps:a.skin,cv=$('gbody').querySelector(`canvas[data-psk="${id}"]`);
+  if(cv)tank3Prev(cv,SKD[id],COLS[a.col],GS.i,RM?-.42:-.42+Math.sin(TT*.9)*.55)}
+function garPrev(){garSpin();const cv=$('gpv');if(!cv.width)return;const a=A[GS.i],col=COLS[a.col],c=prevCtx(cv),w=cv.width,h=cv.height,sc=h/72;c.setTransform(sc,0,0,sc,0,0);
   const Wv=w/sc,gy=60,cyc=2.6,ph=(TT%cyc)/cyc,fl=.62;
   c.globalCompositeOperation='lighter';c.strokeStyle=col;c.globalAlpha=.12;c.lineWidth=8;c.beginPath();c.moveTo(0,gy);c.lineTo(Wv,gy);c.stroke();c.globalAlpha=.6;c.lineWidth=1.2;c.stroke();
   const T=fakeTank(GS.i,Math.min(Wv*.2,60),gy,col,42);T.recoil=ph<.06?1-ph/.06:0;
@@ -3050,7 +3086,8 @@ $('gx').addEventListener('click',closeGarage);
 $('gopen').addEventListener('click',()=>openBox(GS.i,'gar'));
 $('gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GS.tab=b.dataset.t;renderGar();sfx('click',0,1)});
 $('gbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=A[GS.i];
-  if(b.dataset.k){const C=CAT[b.dataset.k];if(C&&a[C.own].includes(b.dataset.id)){a[C.eq]=b.dataset.id;saveA();renderGar();sfx('equip',0,1)}}
+  if(b.dataset.k){const C=CAT[b.dataset.k],sy=$('gcard').scrollTop;if(C&&a[C.own].includes(b.dataset.id)){a[C.eq]=b.dataset.id;GS.ps='';saveA();renderGar();$('gcard').scrollTop=sy;sfx('equip',0,1)}
+    else if(b.dataset.k==='skin'){GS.ps=GS.ps===b.dataset.id?'':b.dataset.id;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}}
   else if(b.dataset.wi){GS.wi=GS.wi===b.dataset.wi?'':b.dataset.wi;const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}
   else if(b.dataset.c!=null){const k=+b.dataset.c,o=A[1-GS.i];if(o.col===k)o.col=a.col;a.col=k;saveA();renderGar();accUI();sfx('click',0,1)}
   else if(b.id==='scopy')copyCode();

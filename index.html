@@ -1933,10 +1933,12 @@ function tankPhys(t,dt){
 function drive(t,dir,dt){
   if(!t.alive||t.falling||t.fuel<=0)return;
   const st=66*dt,nx=clamp(t.x+dir*st,14,W-14);if(nx===t.x)return;
+  // the tracks climb small steps and bumps (up to 9 px); only walls and slopes steeper than ~58° over the hull stop the tank
   const cy=Math.round(t.y);if(solid(nx,cy-10))return;
-  let ny=cy-9;while(ny<cy+6&&!solid(nx,ny))ny++;
-  if(ny>=cy+6)ny=cy;
-  if(cy-ny>st*1.8+.7)return;
+  let ny=cy-9;while(ny<cy+8&&!solid(nx,ny))ny++;
+  if(ny>=cy+8)ny=cy;
+  if(ny<cy){if(surf(nx-dir*9,ny)-surf(nx+dir*9,ny)>29)return;
+    if(cy-ny>3){t.y=cy-3;return}}
   t.x=nx;t.y=ny;t.fuel=Math.max(0,t.fuel-st*.75);
   if(Math.random()<.3)part(t.x-dir*16,t.y-2,-dir*rnd(10,40),rnd(-40,-10),rnd(.2,.4),1.4,t.col,'f');
 }

@@ -1686,7 +1686,7 @@ function roundOver(){
   const at=[...new Set(R.tanks.filter(t=>t.alive).map(t=>team(t.i)))],need=Math.floor(M.rounds/2)+1;
   let head;
   const w=R.wIdx!==undefined?R.wIdx:(at.length===1?at[0]:-1);
-  if(w>=0){M.tw[w]++;head=R.mode==='boss'?(w?`Der ${BOSS.name} gewinnt Runde ${M.round}`:`Ihr gewinnt Runde ${M.round}!`):`${tmName(w)} ${tmPl(w)?'gewinnen':'gewinnt'} Runde ${M.round}`}else head='Unentschieden!';
+  if(w>=0){M.tw[w]++;head=R.mode==='boss'?(w?`Der ${BOSS.name} gewinnt Runde ${M.round}!`:`Ihr gewinnt Runde ${M.round}!`):`${tmName(w)} ${tmPl(w)?'gewinnen':'gewinnt'} Runde ${M.round}`}else head='Unentschieden!';
   pips();
   const champ=M.tw.findIndex(x=>x>=need);M.done=champ>=0;
   {const hb=M.p.some(p=>p.bot||(NET.on&&p.dev!==NET.me)),wi=champ>=0?champ:w,myWin=M.p.some((p,i)=>team(i)===wi&&mine(i));mzJingle(wi<0?'':(hb&&!myWin)?'lose':champ>=0?'win':'round')}
@@ -3731,7 +3731,7 @@ function openOnline(code){unlockAudio();if(!ON){NET.view='err';NET.err='Online-S
   <p class="km onm" id="on-msg" role="status"></p>`;
   if(code)setTimeout(()=>{const b=$('on-go');if(b)b.focus()},50)}
 function seatRow(s,i){const four=NET.max===4,me=s&&s.dev===NET.me,isH=i===0;
-  if(!s)return`<div class="ons emp"><i class="dot"></i><span><b>Frei</b><small>${NET.host?'Wird beim Start ein Bot':'Wartet auf Mitspieler'}</small></span></div>`;
+  if(!s)return`<div class="ons emp"><i class="dot"></i><span><b>Frei</b><small>${NET.max===4?'Wartet auf Mitspieler, sonst beim Start ein Bot':'Wartet auf Mitspieler'}</small></span></div>`;
   const col=COLS[s.p.ci]||COLS[i%COLS.length];let st;
   if(me)st=['Du'+(NET.host?' · Raum':''),'me'];else if(NET.host)st=s.off?['Verbindung weg','bad']:connTxt(NET.peers.get(s.dev));else st=isH?connTxt(NET.peers.get(NET.hostDev)):['',''];
   return`<div class="ons" style="--pc:${col}"><i class="dot"></i><span><b>${esc(s.p.name)}${isH&&!me?' <em>Raum</em>':''}</b><small>Stufe ${s.p.lv}${four?'':''}</small></span><small class="cn ${st[1]}">${esc(st[0])}</small></div>`}

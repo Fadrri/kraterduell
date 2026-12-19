@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#05030f">
 <title>Kraterduell</title>
-<meta name="description" content="Kraterduell: Neon-Panzerduell an einem Gerät, gegen Bots oder online, auch zwei gegen zwei. Sechs Modi, 34 Waffen, 100 Stufen zum Freischalten, Lootboxen und eine Bestenliste.">
+<meta name="description" content="Kraterduell: Neon-Panzerduell an einem Gerät, gegen Bots oder online, auch zwei gegen zwei. Sieben Modi mit Bosskampf, 34 Waffen, 100 Stufen zum Freischalten, Lootboxen und eine Bestenliste.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -439,7 +439,7 @@ textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
   <div class="card">
     <div class="head">
       <div class="hrow"><h1>Kraterduell</h1><div class="hbtn"><button type="button" class="ghost" id="sndb" aria-label="Musik und Ton"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#29f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#29f0ff33"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#ff3b5c"/></svg></button><button type="button" class="ghost hide" id="lbb" aria-label="Bestenliste"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffe62b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg><span>Bestenliste</span></button></div></div>
-      <p class="sub">Neon-Panzerduell an einem Gerät, gegen Bots oder online, eins gegen eins oder zwei gegen zwei. Sechs Modi, 34 Waffen, 100 Stufen zum Freischalten, Lootboxen und Skins.</p>
+      <p class="sub">Neon-Panzerduell an einem Gerät, gegen Bots oder online, eins gegen eins oder zwei gegen zwei. Sieben Modi mit Bosskampf, 34 Waffen, 100 Stufen zum Freischalten, Lootboxen und Skins.</p>
       <p id="tip" class="hide">Tipp: Halte das Gerät quer, dann siehst du mehr vom Schlachtfeld.</p>
       <p id="nosave" class="warn hide">Fortschritt wird hier nicht automatisch gespeichert. Sichern: Garage → Spielstand.</p>
     </div>
@@ -1321,11 +1321,11 @@ function newRound(demo){
   const hs=genHeights(mk);if(R.mode==='ball')ballField(hs);
   let xs;
   if(mult<=1||R.mode==='ball')xs=[W*rnd(.08,.18),W*rnd(.82,.92)];
-  else{const d=Math.min(W*rnd(.6,.76),rnd(1700,2150)),c=W/2+rnd(-1,1)*Math.max(0,(W-d)/2-140);xs=[c-d/2,c+d/2]}
+  else{const d=Math.min(W*rnd(.6,.76),rnd(1700,2150)),c=R.mode==='boss'?W/2:W/2+rnd(-1,1)*Math.max(0,(W-d)/2-140);xs=[c-d/2,c+d/2]}
   if(demo&&PVW.on)xs=[W*rnd(.16,.22),W*rnd(.78,.84)];   // weapon preview: both tanks well inside the screen
   xs.sort((a,b)=>a-b);
   // 2 against 2: each team gets a second tank further inside its own half (seats 2 and 3)
-  if(!demo&&four()){const g=clamp((xs[1]-xs[0])*rnd(.2,.26),110,460);xs.push(xs[0]+g,xs[1]-g)}
+  if(!demo&&four()){let g=clamp((xs[1]-xs[0])*rnd(.2,.26),110,460);if(R.mode==='boss')g=Math.max(60,Math.min(g,(xs[1]-xs[0])/2-200));xs.push(xs[0]+g,xs[1]-g)}
   if(!demo&&R.mode==='boss')xs.push(W/2);   // the boss stands in the middle, it is the last seat
   if(tk==='orbit')craters(hs,xs);
   for(const x of xs)flatten(hs,x);
@@ -1379,7 +1379,7 @@ function startMatch(){
   newRound(false);
 }
 function toMenu(){M=null;cam.over=false;cam.z=1;for(const id of ['end','pz','help','ars','box','hand'])show(id,false);BX.open=false;show('menu',true);newRound(true);tipCheck();accUI()}
-function focusTank(t,snap){viewCalc();const o=R.mode==='ball'&&R.ball?R.ball:nearFoe(t),vw=view.sw/view.s;cam.tx=t.x+Math.sign((o.x-t.x)||1)*Math.min(vw*.22,Math.abs(o.x-t.x)/2);cam.ty=t.y-60;cam.manual=false;if(snap){cam.x=cam.tx;cam.y=cam.ty}}
+function focusTank(t,snap){viewCalc();const o=R.mode==='ball'&&R.ball?R.ball:nearFoe(t),vw=view.sw/view.s;cam.tx=t.x+Math.sign((o.x-t.x)||1)*Math.min(vw*.22,Math.abs(o.x-t.x)/2);cam.ty=t.y-60-(R.mode==='boss'&&view.hudB?Math.max(0,view.hudB-70)/view.s/2:0);cam.manual=false;if(snap){cam.x=cam.tx;cam.y=cam.ty}}
 
 /* turn flow */
 function beginTurn(snap){
@@ -1403,19 +1403,19 @@ function endTurn(){
   if(r.turn>=2&&r.crates.length<2&&Math.random()<.38){const lv=r.tanks.filter(t=>t.alive).map(t=>t.x),a=Math.min(...lv),b=Math.max(...lv);r.crates.push({x:clamp(rnd(a-150,b+150),30,W-30),y:-30,vy:0,para:true,sw:rnd(0,6)})}
   if(r.mode==='salve'){beginVolley(false);return}
   const id=beginTurn(false);
-  if(id==null){banner(`${BOSS.name} greift an!`,BOSS.col,'Zwei Schüsse auf einmal');sfx('turn');return}
-  banner(`${M.p[r.cur].name} ist dran`,M.p[r.cur].col,(r.mode==='punkte'||r.mode==='ball'?`Schuss ${r.ns[r.cur]+1} von ${r.mode==='ball'?ballN():ptsN()} · `:'')+'+1 '+WD[id].name);sfx('turn');
+  if(id==null){viewCalc();if(!cam.over&&view.sMin<view.s0*.97){cam.over=true;r.autoOver=true}banner(`${BOSS.name} greift an!`,BOSS.col,'Zwei Schüsse auf einmal');sfx('turn');return}
+  banner(`${M.p[r.cur].name} ist dran`,M.p[r.cur].col,(r.mode==='punkte'||r.mode==='ball'||r.mode==='tau'?`Schuss ${r.ns[r.cur]+1} von ${r.mode==='ball'?ballN():r.mode==='tau'?tauN():ptsN()} · `:'')+'+1 '+WD[id].name);sfx('turn');
 }
 /* modes */
 function isBot(i){return !!(M&&M.p[i]&&M.p[i].bot)}
 // teams: seat i plays for team i%2 (in 1 against 1 that is simply the player)
 function team(i){if(R&&R.mode==='boss'&&M&&M.p[i])return M.p[i].boss?1:0;return i&1}
 /* boss fight: 2 to 4 players together against one huge tank in the middle */
-const BOSS={name:'Koloss',col:'#ff2b4a',skin:'magma',sc:2.1,dm:.6,a:['kanone','rakete','gross','hammer','plasma','sucher','schlange'],b:['drei','streu','meteor','napalm','eisb','feuerwerk','blitz','spring']};
+const BOSS={name:'Koloss',col:'#ff2b4a',skin:'magma',sc:2.4,dm:.55,a:['kanone','rakete','gross','hammer','plasma','sucher','schlange'],b:['drei','streu','meteor','napalm','eisb','feuerwerk','blitz','spring']};
 function isBoss(i){return !!(M&&M.p[i]&&M.p[i].boss)}
 function nPl(){return M?M.p.filter(p=>!p.boss).length:2}
 function four(){return nPl()===4}
-function bossHP(n){return 60+115*n}
+function bossHP(n){return n>=4?580:270}
 function seatBoss(){return{name:BOSS.name,title:'Boss',ci:-1,col:BOSS.col,skin:BOSS.skin,trail:'funken',boom:'std',lv:100,bot:3,boss:1,acc:null}}
 function bossArm(t){const inv={};for(const id of BOSS.a.concat(BOSS.b))inv[id]=99;t.inv=inv;t.wl=BOSS.a.concat(BOSS.b);if(!inv[t.sel])t.sel='kanone'}
 function tS(t){return t&&t.sc||1}
@@ -1686,7 +1686,7 @@ function roundOver(){
   const at=[...new Set(R.tanks.filter(t=>t.alive).map(t=>team(t.i)))],need=Math.floor(M.rounds/2)+1;
   let head;
   const w=R.wIdx!==undefined?R.wIdx:(at.length===1?at[0]:-1);
-  if(w>=0){M.tw[w]++;head=`${tmName(w)} ${tmPl(w)?'gewinnen':'gewinnt'} Runde ${M.round}`}else head='Unentschieden!';
+  if(w>=0){M.tw[w]++;head=R.mode==='boss'?(w?`Der ${BOSS.name} gewinnt Runde ${M.round}`:`Ihr gewinnt Runde ${M.round}!`):`${tmName(w)} ${tmPl(w)?'gewinnen':'gewinnt'} Runde ${M.round}`}else head='Unentschieden!';
   pips();
   const champ=M.tw.findIndex(x=>x>=need);M.done=champ>=0;
   {const hb=M.p.some(p=>p.bot||(NET.on&&p.dev!==NET.me)),wi=champ>=0?champ:w,myWin=M.p.some((p,i)=>team(i)===wi&&mine(i));mzJingle(wi<0?'':(hb&&!myWin)?'lose':champ>=0?'win':'round')}
@@ -1701,7 +1701,7 @@ function roundOver(){
   $('es').innerHTML=`${sp(0)}<b>${M.tw[0]}</b><b>:</b><b>${M.tw[1]}</b>${sp(1)}`;
   const hs=i=>`${M.p[i].name}: ${M.p[i].hits||0} von ${M.p[i].shots} ${M.p[i].shots===1?'Schuss':'Schüssen'}`;
   const all=M.p.map((p,i)=>i);
-  $('ep').textContent=(R.mode==='ball'?`Tore dieser Runde: ${R.goals[0]} : ${R.goals[1]}. Ballkontakte: ${all.map(hs).join(', ')}.`:(R.mode==='punkte'?`Punkte dieser Runde: ${tmName(0)} ${R.pts[0]}, ${tmName(1)} ${R.pts[1]}. `:R.mode==='tau'?`Ladung am Ende: ${Math.round(R.ch)} : ${Math.round(100-R.ch)}. `:'')+`Verursachter Schaden: ${M.p.map(p=>p.name+' '+p.dmg).join(', ')}. Treffer: ${all.map(hs).join(', ')}.`);
+  $('ep').textContent=(R.mode==='ball'?`Tore dieser Runde: ${R.goals[0]} : ${R.goals[1]}. Ballkontakte: ${all.map(hs).join(', ')}.`:(R.mode==='punkte'?`Punkte dieser Runde: ${tmName(0)} ${R.pts[0]}, ${tmName(1)} ${R.pts[1]}. `:R.mode==='tau'?`Ladung am Ende: ${Math.round(R.ch)} : ${100-Math.round(R.ch)}. `:'')+`Verursachter Schaden: ${M.p.map(p=>p.name+' '+p.dmg).join(', ')}. Treffer: ${all.map(hs).join(', ')}.`);
   endBtns();
   show('end',true);
 }
@@ -1999,7 +1999,8 @@ function stepRoll(p,dt){
 }
 function teleport(t,x,y,h){
   if(!t.alive)return;
-  if(h.type==='tank')x=h.t.x+(h.t.x>t.x?-32:32);
+  if(h.type==='tank')x=h.t.x+(h.t.x>t.x?-32:32)*tS(h.t);
+  for(const b of R.tanks)if(b.sc&&b.alive&&b!==t&&Math.abs(x-b.x)<80)x=b.x+(x<b.x?-80:80);
   x=clamp(x,14,W-14);let yy=Math.floor(y),k=0;while(k<300&&solid(x,yy-1)){yy--;k++}yy=groundBelow(x,yy,H);
   const c=WD.tele.col;
   for(let i=0;i<16;i++)part(t.x+rnd(-14,14),t.y-rnd(0,22),rnd(-30,30),rnd(-110,-40),rnd(.5,.9),2.2,c,'g');
@@ -2107,7 +2108,7 @@ function tankPhys(t,dt){
     if(t.y>H-4)t.y=H-4;
   }
   const gl=groundBelow(t.x-10,t.y-14,30),gr=groundBelow(t.x+10,t.y-14,30);
-  t.tilt+=(clamp(Math.atan2(gr-gl,20),-.6,.6)-t.tilt)*Math.min(1,dt*12);
+  t.tilt+=(clamp(Math.atan2(gr-gl,20),t.sc?-.2:-.6,t.sc?.2:.6)-t.tilt)*Math.min(1,dt*12);
   t.recoil=Math.max(0,t.recoil-dt*4);t.hurtT=Math.max(0,t.hurtT-dt);
   if(!t.alive){t.sm-=dt;if(t.sm<=0){t.sm=.14;part(t.x+crnd(-6,6),t.y-14,crnd(-10,10),crnd(-50,-30),crnd(1,2),crnd(5,9),null,'s')}}
 }
@@ -2180,7 +2181,7 @@ function update(dt){
     if(!solid(m.x,m.y)&&!solid(m.x-3,m.y)&&!solid(m.x+3,m.y)){m.vy=Math.min(m.vy+G*dt,800);m.y+=m.vy*dt}else m.vy=0;
     let k=0;while(k<6&&solid(m.x,m.y-1)){m.y--;k++}
     if(m.y>H){m.dead=1;continue}
-    if(m.arm<=0)for(const t of r.tanks)if(t.alive&&Math.hypot(t.x-m.x,t.y-9-(m.y-3))<26){m.fuse=.12;sfx('beep');break}
+    if(m.arm<=0)for(const t of r.tanks)if(t.alive&&Math.hypot(t.x-m.x,t.y-9*tS(t)-(m.y-3))<26*tS(t)){m.fuse=.12;sfx('beep');break}
     if(m.arm<=0&&m.fuse==null&&r.ball&&!r.ball.out&&Math.hypot(r.ball.x-m.x,r.ball.y-(m.y-3))<r.ball.r+14){m.fuse=.12;sfx('beep')}
   }
   r.mines=r.mines.filter(m=>!m.dead);
@@ -2896,7 +2897,7 @@ function draw(){
   ctx.fillStyle='rgb(40,26,70)';for(const q of r.parts){if(q.k!=='s')continue;ctx.globalAlpha=q.l/q.m*.3;circ(q.x,q.y,q.s)}
   ctx.globalAlpha=1;
   if(!r.demo){
-    for(const t of r.tanks){if(!t.alive)continue;const bw=(t.sc?70:40)*u,bh=(t.sc?7:5)*u,by=t.y-32*tS(t)-14*u;
+    for(const t of r.tanks){if(!t.alive)continue;const bw=(t.sc?70:40)*u,bh=(t.sc?7:5)*u,by=t.y-32*tS(t)-(t.sc?30:14)*u;
       if(r.mode!=='punkte'&&r.mode!=='tau'&&r.mode!=='ball'){ctx.fillStyle='rgba(5,3,15,.85)';rr(ctx,t.x-bw/2-u,by-u,bw+2*u,bh+2*u,3*u);ctx.fill();
       ctx.fillStyle=t.hp>(t.mhp||100)*.3||t.sc?t.col:'#ff3b5c';rr(ctx,t.x-bw/2,by,Math.max(0,bw*t.hp/(t.mhp||100)),bh,2*u);ctx.fill()}
       const nm=r.tanks.length>2||NET.on,nu=nm?13*u:0;if(nm){ctx.globalAlpha=t.i===r.cur?1:.8;label(t.x,by-5*u,M.p[t.i].name,t.col,11*u);ctx.globalAlpha=1}
@@ -2945,7 +2946,7 @@ function hud(){
   if(hc.get('wi')!==t.sel){hc.set('wi',t.sel);$('wi').innerHTML=ico(t.sel)}
   st('ctl','c',R.phase==='aim'&&!paused&&t.alive&&mine(R.cur)&&!NET.wait?'':'off');
   st('fire','t',md==='salve'?(R.vol&&R.vol.o[R.vol.k+1]!=null?'Fertig':'Feuer!'):'Feuer');
-  const mb=md==='ball'?['Kraterball',`${R.goals[0]} : ${R.goals[1]}`]:md==='punkte'?['Punktejagd',`Schuss ${Math.min(ptsN(),R.ns[R.cur]+(R.phase==='aim'?1:0))} / ${ptsN()}`]:md==='tau'?['Tauziehen',`${Math.round(R.ch)} : ${Math.round(100-R.ch)}`]:md==='abprall'?['Modus','Abpraller']:md==='salve'?['Salve',String(R.turn+1)]:null;
+  const mb=md==='ball'?['Kraterball',`${R.goals[0]} : ${R.goals[1]}`]:md==='punkte'?['Punktejagd',`Schuss ${Math.min(ptsN(),R.ns[R.cur]+(R.phase==='aim'?1:0))} / ${ptsN()}`]:md==='tau'?['Tauziehen',`${Math.round(R.ch)} : ${100-Math.round(R.ch)} · Schuss ${Math.min(tauN(),R.ns[R.cur]+(R.phase==='aim'?1:0))} / ${tauN()}`]:md==='abprall'?['Modus','Abpraller']:md==='salve'?['Salve',String(R.turn+1)]:null;
   st('mi','c',mb?'':'hide');if(mb){st('ml','t',mb[0]);st('mv','t',mb[1])}
   st('fire','--fc',M.p[R.cur].col);st('fire','--fcg',M.p[R.cur].col+'99');
   st('ovw','c',view.sMin<view.s0*.97?(cam.over?'on':''):'hide');
@@ -3554,7 +3555,7 @@ function hostMsg(o,via,p){const t=o.t,dev=o.f;
     netUI();return}
   if(t==='nd'){NET.needFull.add(dev);return}
   const k=M?M.p.findIndex(q=>q.dev===dev):-1;if(k<0)return;
-  if(t==='a'){if(!R||R.phase!=='aim'||R.cur!==k||o.i!==k)return;applyTank(R.tanks[k],guestTk(R.tanks[k],o.tk));R.drive=0;fwdAim({t:'a',i:k,tk:o.tk,f:NET.me},dev,via);return}
+  if(t==='a'){if(!R||R.phase!=='aim'||R.cur!==k||o.i!==k)return;const gt=guestTk(R.tanks[k],o.tk);applyTank(R.tanks[k],gt);R.drive=0;fwdAim({t:'a',i:k,tk:gt,f:NET.me},dev,via);return}
   if(t==='ac'){if(NET.lastAid[dev]===o.id)return;if(!R||R.phase!=='aim'||R.cur!==k||o.i!==k){send({t:'nak',id:o.id},dev);return}NET.lastAid[dev]=o.id;hostAct({k:o.k,i:k,tk:o.tk,pl:o.pl,id:o.id});return}}
 function fwdAim(m,from,via){const s=JSON.stringify(m),rest=[];for(const p of NET.peers.values()){if(p.gone||p.dev===from)continue;if(p.open&&p.dc&&p.dc.readyState==='open'){try{p.dc.send(s);continue}catch(e){}}rest.push(p.dev)}
   if(rest.length&&via==='p2p')relaySend(Object.assign({},m,{only:rest}))}
@@ -3742,15 +3743,15 @@ function netUI(){const v=NET.view,ob=$('ob');if(!ob)return;if(v!=='lobby')NET.lb
   if(v==='err'){$('oh').textContent='Online spielen';ob.innerHTML=`<p class="onw">${esc(NET.err||'Etwas ist schiefgegangen.')}</p><div class="row"><button type="button" class="big" id="on-bk">Zurück</button></div>`;return}
   if(v==='lost'){$('oh').textContent='Verbindung weg';ob.innerHTML=`<p class="onw">Die Verbindung zum Raum ist weg. Vielleicht hat der Raumersteller das Spiel geschlossen oder kein Internet.</p><div class="row"><button type="button" class="big" id="on-wt">Weiter warten</button><button type="button" class="ghost" id="on-lv">Zum Menü</button></div>`;return}
   if(v==='lobby'){const S2=NET.seats,hostName=S2[0]&&S2[0].p.name||'Raum',hum=S2.filter(Boolean).length,cfg=NET.host?cfgOut():(NET.cfg||{});
-    $('oh').textContent=NET.max===4?'Raum · 2 gegen 2':'Raum · 1 gegen 1';
+    const bo=cfg.mode==='boss';$('oh').textContent=bo?'Raum · Bosskampf':NET.max===4?'Raum · 2 gegen 2':'Raum · 1 gegen 1';
     const nm=(L,v)=>{const x=L.find(q=>q[0]===v);return x?x[1]:''};
     const sum=[nm(MODES,cfg.mode)||'Duell','Karte '+(nm(SIZES.map(z=>[z[0],z[1]]),cfg.size)||'Mittel'),nm(MAPS,cfg.map),nm(THL,cfg.theme),'Wind '+nm(WINDL,cfg.wind),(cfg.rounds||3)+(cfg.rounds===1?' Runde':' Runden')].filter(Boolean).join(' · ');
-    const list=NET.max===4?`<div class="ont"><div><h3>Team 1</h3>${seatRow(S2[0],0)}${seatRow(S2[2],2)}</div><div><h3>Team 2</h3>${seatRow(S2[1],1)}${seatRow(S2[3],3)}</div></div>`:`<div class="ont one"><div>${seatRow(S2[0],0)}${seatRow(S2[1],1)}</div></div>`;
+    const list=bo?`<div class="ont one"><div><h3>Zusammen gegen den ${BOSS.name}</h3>${S2.map((q,i)=>seatRow(q,i)).join('')}</div></div>`:NET.max===4?`<div class="ont"><div><h3>Team 1</h3>${seatRow(S2[0],0)}${seatRow(S2[2],2)}</div><div><h3>Team 2</h3>${seatRow(S2[1],1)}${seatRow(S2[3],3)}</div></div>`:`<div class="ont one"><div>${seatRow(S2[0],0)}${seatRow(S2[1],1)}</div></div>`;
     const html=`<div class="onc"><span><small>Raumcode</small><b class="code">${esc(NET.code)}</b></span><button type="button" class="ghost" id="on-sh">Einladen</button></div>
     <p class="note onn">${NET.host?'Schick den Code oder den Link an deine Mitspieler. Sie tippen im Menü auf „Online“ und dann auf „Beitreten“.':`Du bist im Raum von ${esc(hostName)}.`}</p>${list}
     <p class="note onn">${esc(sum)}</p>
     ${NET.host?`${NET.max===4?`<div class="onf"><span>Freie Plätze</span><div class="seg" id="on-fill">${BOTL.slice(1).map(b=>`<button type="button" data-v="${b[0]}"${NET.fill===b[0]?' class="on"':''}>${b[1]}</button>`).join('')}</div></div>`:''}
-      <div class="row">${NET.max===4&&hum>2?'<button type="button" class="ghost" id="on-sw">Partner wechseln</button>':''}<button type="button" class="ghost" id="on-set">Einstellungen</button><button type="button" class="big" id="on-st"${hum<2?' disabled':''}>Spiel starten</button></div>
+      <div class="row">${NET.max===4&&hum>2&&!bo?'<button type="button" class="ghost" id="on-sw">Partner wechseln</button>':''}<button type="button" class="ghost" id="on-set">Einstellungen</button><button type="button" class="big" id="on-st"${hum<2?' disabled':''}>Spiel starten</button></div>
       ${hum<2?'<p class="note onn">Sobald jemand im Raum ist, kannst du starten.</p>':''}`:`<p class="onw sm">Warte, bis ${esc(hostName)} das Spiel startet …</p>`}
     <div class="row"><button type="button" class="ghost" id="on-lv">Raum verlassen</button></div><p class="km onm" id="on-msg" role="status"></p>`;
     // only the connection labels change on most updates: rebuilding the buttons under a finger would swallow the tap

@@ -100,6 +100,11 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
  #top{top:calc(76px + var(--st))}
 }
 
+#wpv{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) calc(10px + var(--sr)) 0 calc(10px + var(--sl));z-index:5;display:flex;justify-content:center;pointer-events:none}
+.wpc{pointer-events:auto;display:flex;align-items:center;gap:12px;width:min(100%,640px);background:rgba(9,6,24,.88);border:1.5px solid var(--wc,#29f0ff);border-radius:16px;padding:10px 12px;box-shadow:0 0 22px color-mix(in srgb,var(--wc,#29f0ff) 30%,transparent)}
+#wpi svg{width:40px;height:40px;display:block}.wpt{flex:1;min-width:0}.wpt small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}.wpt b{display:block;font-size:17px;color:var(--wc,#fff)}.wpt p{margin:2px 0 0;font-size:13px;color:var(--mut);line-height:1.3}
+.wpb{display:flex;margin:10px 0 0}
+@media (max-height:500px){.wpt p{display:none}}
 #ban{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;z-index:4;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:10px}
 #bt{font:900 clamp(24px,4.8vw,46px)/1.1 var(--fh);color:var(--bc,#fff);text-shadow:0 0 8px var(--bc),0 0 22px var(--bc),0 2px 0 #05030f}
 #bs{font:800 clamp(15px,2vw,19px)/1.2 'Exo 2',sans-serif;color:#fff;background:var(--pan);border:1.5px solid var(--bc);border-radius:999px;padding:5px 15px;box-shadow:0 0 14px var(--bcg)}
@@ -436,6 +441,7 @@ textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
   </div>
 </div>
 
+<div id="wpv" class="hide" role="dialog" aria-label="Waffen-Vorschau"><div class="wpc"><span id="wpi" aria-hidden="true"></span><div class="wpt"><small>Vorschau</small><b id="wpn2"></b><p id="wpd"></p></div><button type="button" class="ghost" id="wpx">Zurück</button></div></div>
 <div id="gar" class="ov hide">
   <div class="card" id="gcard">
     <div class="ahead"><h2 id="gh">Garage</h2><button class="ghost" id="gx">Fertig</button></div>
@@ -970,7 +976,7 @@ function unlockAudio(e){try{if(e&&e.type==='pointerdown'&&e.pointerType!=='mouse
   const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
 function tone(type,f0,f1,dur,vol,t0=0){const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.03)}
 function noise(dur,vol,ft,f0,f1,t0=0){const t=AC.currentTime+t0,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,NR()*.3);s.stop(t+dur+.03)}
-function sfx(k,r=30,ui=false){if(!AC||S.mute||AC.state!=='running')return;if(!ui&&(!R||R.demo))return;try{switch(k){
+function sfx(k,r=30,ui=false){if(!AC||S.mute||AC.state!=='running')return;if(!ui&&(!R||(R.demo&&!R.pv)))return;try{switch(k){
  case 'shot':tone('sine',190,45,.22,.6);noise(.12,.35,'highpass',2400,600);break;
  case 'big':tone('sine',120,30,.45,.8);noise(.3,.4,'lowpass',1500,200);break;
  case 'boom':{if(AC.currentTime-lastBoom<.045)return;lastBoom=AC.currentTime;const d=.35+r/110;noise(d,Math.min(1,.45+r/90),'lowpass',1400,90);tone('sine',95,28,Math.min(.8,d),.7);break}
@@ -1284,6 +1290,7 @@ function newRound(demo){
   let xs;
   if(mult<=1||R.mode==='ball')xs=[W*rnd(.08,.18),W*rnd(.82,.92)];
   else{const d=Math.min(W*rnd(.6,.76),rnd(1700,2150)),c=W/2+rnd(-1,1)*Math.max(0,(W-d)/2-140);xs=[c-d/2,c+d/2]}
+  if(demo&&PVW.on)xs=[W*rnd(.16,.22),W*rnd(.78,.84)];   // weapon preview: both tanks well inside the screen
   xs.sort((a,b)=>a-b);
   // 2 against 2: each team gets a second tank further inside its own half (seats 2 and 3)
   if(!demo&&M.p.length===4){const g=clamp((xs[1]-xs[0])*rnd(.2,.26),110,460);xs.push(xs[0]+g,xs[1]-g)}
@@ -1546,8 +1553,8 @@ function botWeapon(t,d,e){const h=held(t),bad=R.mode==='ball'?['repar','tele','w
   if(d===2){let tot=0;for(const id of use)tot+=V[id]||1;let x=Math.random()*tot;for(const id of use){x-=V[id]||1;if(x<=0)return id}return use[0]}
   let best=use[0];for(const id of use)if((V[id]||0)>(V[best]||0))best=id;return best}
 function botPlan(t,d){const g=botPlanGen(t,d);let q;do q=g.next();while(!q.done);return q.value}
-function* botPlanGen(t,d){
-  const B=BOTS[d],e=nearFoe(t),mates=R.tanks.filter(o=>o!==t&&o.alive&&!foe(o,t)),k=R.botN[t.i]||0,m=Math.max(B.fl,Math.pow(B.learn,k)),wfac=1-(1-B.wind)*m,sel=botWeapon(t,d,e);
+function* botPlanGen(t,d,force){
+  const B=BOTS[d],e=nearFoe(t),mates=R.tanks.filter(o=>o!==t&&o.alive&&!foe(o,t)),k=R.botN[t.i]||0,m=Math.max(B.fl,Math.pow(B.learn,k)),wfac=1-(1-B.wind)*m,sel=force||botWeapon(t,d,e);
   R.botN[t.i]=k+1;
   if(sel==='repar')return{sel,el:t.el,pow:t.pow,face:t.face};
   const reb=R.mode==='abprall',bl=R.mode==='ball'&&R.ball&&!R.ball.out?R.ball:null,dg=bl?(Math.sign((team(t.i)?0:W)-bl.x)||1):0,ex=bl?bl.x-dg*(bl.r+4):e.x,ey=bl?bl.y+2:e.y-9,dirE=Math.sign(ex-t.x)||1;let best=null;
@@ -1954,7 +1961,7 @@ function explode(x,y,r,dmg,o,col){
   if(!RM)R.shake=Math.min(16,Math.max(R.shake,r*.2));
   sfx('boom',r);
 }
-function hurt(t,v,o){if(R.demo||v<=0||!t.alive||R.mode==='ball')return;t.hurtT=.3;const md=R.mode;
+function hurt(t,v,o){if(R.pv){if(v>0&&t.alive){t.hurtT=.3;txt(t.x,t.y-38,'−'+v,v>=25?'#ffe62b':'#ffffff',v>=25?1.35:1);if(v>=30&&o&&o!==t)txt(t.x,t.y-64,'VOLLTREFFER!',o.col,1.25)}return}if(R.demo||v<=0||!t.alive||R.mode==='ball')return;t.hurtT=.3;const md=R.mode;
   if(md==='punkte'){
     if(o&&foe(o,t)){R.pts[team(o.i)]+=v;txt(t.x,t.y-38,'+'+v,o.col,v>=25?1.35:1.05);credit(o,v,t)}
     else if(o){const k=team(t.i);R.pts[k]=Math.max(0,R.pts[k]-v);txt(t.x,t.y-38,'−'+v,'#ff3b5c');if(v>=12)txt(t.x,t.y-64,o===t?'Eigentreffer!':'Teamtreffer!','#ff3b5c',1.1)}
@@ -2050,6 +2057,28 @@ function drive(t,dir,dt){
 }
 
 /* demo */
+/* weapon preview: the real game engine fires the chosen weapon at a target on a small field */
+const PVW={id:'',on:false,from:null};
+function pvStart(id){PVW.id=id;PVW.on=true;newRound(true);const r=R;r.pv=id;r.cur=0;r.dt=.9;r.pvN=0;r.pvG=null;r.pvP=null;
+  const t=r.tanks[0],o=r.tanks[1];t.face=1;o.face=-1;
+  // the shooter is the player's own tank, with skin, trail and explosion
+  const a=A[PVW.from?PVW.from.gi:0];if(a){t.col=COLS[a.col];t.sk=SKD[a.skin]||SKD.std;t.tr=TRD[a.trail]?a.trail:'std';t.bs=BMD[a.boom]?a.boom:'std';if(o.col===t.col)o.col=COLS[(a.col+1)%COLS.length]}
+  const w=WD[id];$('wpn2').textContent=w.name;$('wpd').textContent=w.d;$('wpi').innerHTML=ico(id);$('wpv').style.setProperty('--wc',w.col);show('wpv',true)}
+function openPv(id){if(!WD[id]||(NET.on&&NET.started))return;unlockAudio();PVW.from={gi:GS.i};GS.open=false;for(const x of ['gar','menu','onl'])show(x,false);pvStart(id);sfx('click',0,1)}
+function pvEnd(){if(!PVW.on)return;PVW.on=false;PVW.id='';show('wpv',false);newRound(true);show('menu',true);if(NET.on&&NET.view==='lobby')show('onl',true);
+  const f=PVW.from;PVW.from=null;if(f){openGarage(f.gi);GS.tab='weap';renderGar()}}
+function pvTick(dt,busy){const r=R,t=r.tanks[0];
+  if(r.phase==='aim'){
+    if(!r.pvP){if(!r.pvG){if(r.pv==='repar')t.hp=55;r.pvG=botPlanGen(t,4,r.pv)}
+      const t0=performance.now();let q;do q=r.pvG.next();while(!q.done&&performance.now()-t0<6);if(q.done){r.pvP=q.value;r.pvF={el:t.el,pow:t.pow};r.pvA=0;if(q.value.face!==t.face)t.face=q.value.face}return}
+    // swing the barrel into place, then fire
+    const p=r.pvP;r.pvA=Math.min(1,r.pvA+dt/.6);const f=r.pvA,ez=f<.5?2*f*f:1-2*(1-f)*(1-f);t.el=r.pvF.el+(p.el-r.pvF.el)*ez;t.pow=r.pvF.pow+(p.pow-r.pvF.pow)*ez;t.sel=r.pv;
+    r.dt-=dt;if(f>=1&&r.dt<=0){t.el=p.el;t.pow=p.pow;doFire()}return}
+  if(r.phase==='fly'){if(!busy){r.settle+=dt;if(r.settle>1.1){r.settle=0;r.pvP=null;r.pvG=null;r.pvN++;
+      // a fresh field every few shots, so craters and walls do not pile up
+      if(r.pvN>=3||!r.tanks[0].alive||!r.tanks[1].alive){pvStart(r.pv);return}
+      for(const q of r.tanks)if(q.hp<100&&r.pv!=='repar')q.hp=100;r.phase='aim';r.dt=.7}}else r.settle=0}
+  else if(r.phase!=='aim'&&r.phase!=='fly')r.phase='fly'}
 function demoShot(){
   const r=R,t=r.tanks[r.cur],o=r.tanks[1-r.cur];
   t.sel=pick(['kanone','drei','streu','spring','gross','meteor','vulkan','roll','walze','fuenf','schlange','feuerwerk','flummi','blitz','napalm','tornado','loch','beben']);
@@ -2134,6 +2163,7 @@ function update(dt){
 
   const busy=r.proj.length>0||r.walkers.length>0||r.ents.length>0||r.timers.length>0||r.tanks.some(t=>t.falling)||r.mines.some(m=>m.fuse!=null)||!!(r.ball&&!r.ball.out&&!r.ball.rest);
   if(r.demo){
+    if(r.pv){pvTick(dt,busy);return}
     if(r.phase==='aim'){r.dt-=dt;if(r.dt<=0)demoShot()}
     else if(r.phase==='fly'){if(!busy){r.settle+=dt;if(r.settle>.6){r.settle=0;if(++r.shots>=12){newRound(true);return}r.cur=1-r.cur;r.phase='aim';r.dt=rnd(.8,1.6)}}else r.settle=0}
     return;
@@ -2875,7 +2905,7 @@ function hudFit0(){const tp=$('top'),rs=document.documentElement.style;tp.style.
   const ph=$('pc0').offsetHeight||56;tp.style.top=`calc(${ph+14}px + var(--st))`}
 let lt=0;
 function tipCheck(){$('tip').classList.toggle('hide',!(innerHeight>innerWidth&&innerWidth<600))}
-addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720)))newRound(true);else{layout();if(R&&!R.demo&&!cam.over&&R.phase==='aim'&&R.tanks[R.cur]){cam.z=Math.min(cam.z,1);focusTank(R.tanks[R.cur],true)}}tipCheck();if(GS.open)sizeCv($('gpv'));if(BX.open)sizeCv($('bxc'))})});
+addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&!R.pv&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720)))newRound(true);else{layout();if(R&&!R.demo&&!cam.over&&R.phase==='aim'&&R.tanks[R.cur]){cam.z=Math.min(cam.z,1);focusTank(R.tanks[R.cur],true)}}tipCheck();if(GS.open)sizeCv($('gpv'));if(BX.open)sizeCv($('bxc'))})});
 
 /* input */
 const ptrs=new Map();let aimId=null,aimSave=null,gest=null;
@@ -2959,6 +2989,7 @@ $('start').addEventListener('click',()=>{unlockAudio();if(NET.on&&NET.view==='lo
 $('hgo').addEventListener('click',()=>{show('hand',false);if(R&&R.phase==='hand')startAim()});
 addEventListener('keydown',e=>{
   if(KB.open){kbKey(e);return}
+  if(PVW.on){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();pvEnd()}return}
   if(!$('lb').classList.contains('hide')){if(e.key==='Escape')show('lb',false);return}
   if(!$('snd').classList.contains('hide')){if(e.key==='Escape'||e.key==='Enter')show('snd',false);return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
@@ -3148,7 +3179,7 @@ function renderGar(){
     h+=`</div><p class="note">XP gibt es für Schaden, gewonnene Runden und jedes Duell. Jede Stufe schaltet etwas frei, jede 5. Stufe bringt zusätzlich eine Lootbox. Nach Stufe ${LMAX} gibt es alle ${BON} XP eine Bonus-Lootbox.</p>`}
   else if(GS.tab==='weap'){const ul=wUnl(inf.L);
     h='<div class="grid wgr">'+[...ALL].sort((x,y)=>(ul.includes(y)-ul.includes(x))||WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';
-    const sw=WD[GS.wi];h+=`<p class="note" id="wdesc">${sw?`<b>${sw.name}:</b> ${sw.d}`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung.`}</p>`}
+    const sw=WD[GS.wi];h+=`<p class="note" id="wdesc">${sw?`<b>${sw.name}:</b> ${sw.d}<button type="button" class="big s wpb" data-pv="${GS.wi}">▶ Vorschau ansehen</button>`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung und eine Vorschau.`}</p>`}
   else if(CAT[GS.tab]){const C=CAT[GS.tab],own=a[C.own],eq=a[C.eq];
     const CL=C.L.filter(it=>!it.ex||own.includes(it.id)).sort((x,y)=>own.includes(y.id)-own.includes(x.id));
     const pv=GS.tab==='skin'&&GS.ps&&!own.includes(GS.ps)?C.D[GS.ps]:null;
@@ -3190,11 +3221,13 @@ function loadCode(){const raw=$('sin').value,v=parseCode(raw);if(!v){GS.lc=null;
   GS.lc=null;
   let k=0;for(const i of [0,1])if(!ONL[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k===2?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Beide Spieler sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
 $('gx').addEventListener('click',closeGarage);
+$('wpx').addEventListener('click',()=>{pvEnd();sfx('click',0,1)});
 $('gopen').addEventListener('click',()=>openBox(GS.i,'gar'));
 $('gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GS.tab=b.dataset.t;renderGar();sfx('click',0,1)});
 $('gbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=A[GS.i];
   if(b.dataset.k){const C=CAT[b.dataset.k],sy=$('gcard').scrollTop;if(C&&a[C.own].includes(b.dataset.id)){a[C.eq]=b.dataset.id;GS.ps='';saveA();renderGar();$('gcard').scrollTop=sy;sfx('equip',0,1)}
     else if(b.dataset.k==='skin'){GS.ps=GS.ps===b.dataset.id?'':b.dataset.id;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}}
+  else if(b.dataset.pv){openPv(b.dataset.pv)}
   else if(b.dataset.wi){GS.wi=GS.wi===b.dataset.wi?'':b.dataset.wi;const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}
   else if(b.dataset.c!=null){const k=+b.dataset.c,o=A[1-GS.i];if(o.col===k)o.col=a.col;a.col=k;saveA();renderGar();accUI();sfx('click',0,1)}
   else if(b.id==='scopy')copyCode();

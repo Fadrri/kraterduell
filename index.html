@@ -143,6 +143,8 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:0 0 10px #29f0ff,0 0 26px rgba(41,240,255,.6)}
 .sub{margin:8px 0 0;color:var(--mut);font-size:16px}
 .pls{grid-area:pl;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bsel{-webkit-appearance:none;appearance:none;font:inherit;font-weight:700;color:inherit;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9c4e8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 7px center;border:1px solid var(--line);border-radius:9px;padding:2px 22px 2px 8px;min-height:26px;max-width:62%;cursor:pointer}.bsel:focus-visible{outline:2px solid var(--pc,#29f0ff)}
+.pl.bot .bsel{border-style:dashed;color:var(--pc,#fff)}
 .pl{background:var(--pan2);border:1.5px solid var(--line);border-radius:16px;padding:10px 10px 12px}
 .pl label{font-size:13px;color:var(--mut);display:block}
 .nf{width:100%;display:flex;align-items:center;gap:8px;font:800 16px 'Exo 2',sans-serif;color:#fff;background:rgba(0,0,0,.45);border:2px solid var(--pc);border-radius:11px;padding:6px 7px 6px 10px;margin:4px 0 9px;box-shadow:0 0 10px var(--pcg);text-align:left;min-height:42px}
@@ -425,13 +427,15 @@ textarea:focus-visible{outline:2px solid var(--pc,#29f0ff);outline-offset:1px}
     </div>
     <div class="pls">
       <div class="pl" id="pl0"><div class="plh"><span>Spieler 1</span><em id="ns0"></em></div><button type="button" class="nf" id="n0"><span class="nt" id="nt0">Spieler 1</span><span class="pen" aria-hidden="true">›</span></button><button class="acc" id="gar0" aria-label="Garage von Spieler 1 öffnen"><canvas id="tk0" aria-hidden="true"></canvas><span class="ai"><b id="lv0">Stufe 1</b><span class="xb"><i id="xb0"></i></span><small id="bx0"></small></span><span class="chev" aria-hidden="true">›</span><em id="bb0"></em></button></div>
-      <div class="pl" id="pl1"><div class="plh"><span>Spieler 2</span><em id="ns1"></em></div><button type="button" class="nf" id="n1"><span class="nt" id="nt1">Spieler 2</span><span class="pen" aria-hidden="true">›</span></button><button class="acc" id="gar1" aria-label="Garage von Spieler 2 öffnen"><canvas id="tk1" aria-hidden="true"></canvas><span class="ai"><b id="lv1">Stufe 1</b><span class="xb"><i id="xb1"></i></span><small id="bx1"></small></span><span class="chev" aria-hidden="true">›</span><em id="bb1"></em></button></div>
+      <div class="pl" id="pl1"><div class="plh"><select class="bsel" id="bs1" aria-label="Spieler 2: Mensch oder Bot"><option value="0">Spieler 2</option><option value="1">Bot Leicht</option><option value="2">Bot Mittel</option><option value="3">Bot Schwer</option><option value="4">Bot Profi</option></select><em id="ns1"></em></div><button type="button" class="nf" id="n1"><span class="nt" id="nt1">Spieler 2</span><span class="pen" aria-hidden="true">›</span></button><button class="acc" id="gar1" aria-label="Garage von Spieler 2 öffnen"><canvas id="tk1" aria-hidden="true"></canvas><span class="ai"><b id="lv1">Stufe 1</b><span class="xb"><i id="xb1"></i></span><small id="bx1"></small></span><span class="chev" aria-hidden="true">›</span><em id="bb1"></em></button></div>
+      <div class="pl t2" id="pl2"><div class="plh"><select class="bsel" id="bs2" aria-label="Spieler 3: Mensch oder Bot"><option value="0">Spieler 3</option><option value="1">Bot Leicht</option><option value="2">Bot Mittel</option><option value="3">Bot Schwer</option><option value="4">Bot Profi</option></select><em id="ns2"></em></div><button type="button" class="nf" id="n2"><span class="nt" id="nt2">Spieler 3</span><span class="pen" aria-hidden="true">›</span></button><button class="acc" id="gar2" aria-label="Garage von Spieler 3 öffnen"><canvas id="tk2" aria-hidden="true"></canvas><span class="ai"><b id="lv2">Stufe 1</b><span class="xb"><i id="xb2"></i></span><small id="bx2"></small></span><span class="chev" aria-hidden="true">›</span><em id="bb2"></em></button></div>
+      <div class="pl t2" id="pl3"><div class="plh"><select class="bsel" id="bs3" aria-label="Spieler 4: Mensch oder Bot"><option value="0">Spieler 4</option><option value="1">Bot Leicht</option><option value="2">Bot Mittel</option><option value="3">Bot Schwer</option><option value="4">Bot Profi</option></select><em id="ns3"></em></div><button type="button" class="nf" id="n3"><span class="nt" id="nt3">Spieler 4</span><span class="pen" aria-hidden="true">›</span></button><button class="acc" id="gar3" aria-label="Garage von Spieler 4 öffnen"><canvas id="tk3" aria-hidden="true"></canvas><span class="ai"><b id="lv3">Stufe 1</b><span class="xb"><i id="xb3"></i></span><small id="bx3"></small></span><span class="chev" aria-hidden="true">›</span><em id="bb3"></em></button></div>
     </div>
     <div class="opts opts2">
       <div class="opt o"><span>Modus</span><div class="seg" id="o-o"></div><p class="mdesc" id="mdesc"></p></div>
     </div>
     <div class="opts">
-      <div class="opt b"><span>Teams</span><div class="seg" id="o-tm"></div><span class="s2">Spieler 2<i class="xl"> (Mensch oder Bot)</i></span><div class="seg" id="o-b"></div><span class="s2 t2">Spieler 3 und 4<i class="xl"> (Mensch oder Bot)</i></span><div class="seg t2" id="o-b34"></div><p class="mdesc t2" id="tdesc"></p></div>
+      <div class="opt b"><span>Teams</span><div class="seg" id="o-tm"></div><p class="mdesc" id="bhint"></p><p class="mdesc t2" id="tdesc"></p></div>
       <div class="opt z"><span>Kartengröße</span><div class="seg" id="o-z"></div></div>
       <div class="opt m"><span>Landschaft</span><div class="seg" id="o-m"></div></div>
       <div class="opt t"><span>Welt</span><div class="seg" id="o-t"></div></div>
@@ -842,13 +846,16 @@ const BVAL={supernova:72,loch:58,laser:56,plasma:52,hammer:50,rakete:44,schwarm:
 
 
 /* settings */
-const DEF={n:['Spieler 1','Spieler 2'],c:[0,1],teams:1,bot34:0,rounds:3,map:'zufall',theme:'zufall',size:'mittel',wind:1,mute:false,mode:'duell',bot:0,vm:.7,vs:.9,amb:true,gfx:'3d'};
+const DEF={n:['Spieler 1','Spieler 2'],c:[0,1],teams:1,bot34:0,bot3:0,bot4:0,rounds:3,map:'zufall',theme:'zufall',size:'mittel',wind:1,mute:false,mode:'duell',bot:0,vm:.7,vs:.9,amb:true,gfx:'3d'};
 let S=loadS();
-function fixS(v){const o=Object.assign({},DEF,v);if(o.theme!=='zufall'&&!THEMES[o.theme])o.theme='zufall';if(!SIZES.some(z=>z[0]===o.size))o.size='mittel';if(!Array.isArray(o.c)||o.c.length!==2)o.c=[0,1];if(!Array.isArray(o.n)||o.n.length!==2)o.n=[...DEF.n];if(!MODES.some(m=>m[0]===o.mode))o.mode='duell';if(o.map!=='zufall'&&!MAPS.some(m=>m[0]===o.map))o.map='zufall';o.bot=clamp(Math.floor(+o.bot)||0,0,4);o.bot34=clamp(Math.floor(+o.bot34)||0,0,4);o.teams=o.teams===2?2:1;for(const k of ['vm','vs']){const v=+o[k];o[k]=isFinite(v)?clamp(v,0,1):DEF[k]}o.amb=o.amb!==false;o.mute=!!o.mute;o.gfx=o.gfx==='2d'?'2d':'3d';return o}
+function fixS(v){const o=Object.assign({},DEF,v);if(o.theme!=='zufall'&&!THEMES[o.theme])o.theme='zufall';if(!SIZES.some(z=>z[0]===o.size))o.size='mittel';if(!Array.isArray(o.c)||o.c.length!==2)o.c=[0,1];if(!Array.isArray(o.n)||o.n.length!==2)o.n=[...DEF.n];if(!MODES.some(m=>m[0]===o.mode))o.mode='duell';if(o.map!=='zufall'&&!MAPS.some(m=>m[0]===o.map))o.map='zufall';o.bot=clamp(Math.floor(+o.bot)||0,0,4);o.bot34=clamp(Math.floor(+o.bot34)||0,0,4);if(v&&v.bot3==null&&o.bot34){o.bot3=o.bot4=o.bot34}o.bot34=0;o.bot3=clamp(Math.floor(+o.bot3)||0,0,4);o.bot4=clamp(Math.floor(+o.bot4)||0,0,4);o.teams=o.teams===2?2:1;for(const k of ['vm','vs']){const v=+o[k];o[k]=isFinite(v)?clamp(v,0,1):DEF[k]}o.amb=o.amb!==false;o.mute=!!o.mute;o.gfx=o.gfx==='2d'?'2d':'3d';return o}
 function loadS(){try{const v=JSON.parse(localStorage.getItem('kraterduell')||'null');if(v)return fixS(v)}catch(e){}return fixS({n:[...DEF.n],c:[...DEF.c]})}
 function saveS(){try{localStorage.setItem('kraterduell',JSON.stringify(S))}catch(e){}}
 /* accounts */
-const AKEY='kraterduell-konten';
+const AKEY='kraterduell-konten',SEATS=[0,1,2,3];
+// bot level of a menu seat (0 = person); seat 1 is always a person
+function seatB(i){return i===1?S.bot:i===2?S.bot3:i===3?S.bot4:0}
+function setSeatB(i,v){if(i===1)S.bot=v;else if(i===2)S.bot3=v;else if(i===3)S.bot4=v}
 const STORE_OK=(()=>{try{localStorage.setItem('kd-test','1');localStorage.removeItem('kd-test');return true}catch(e){return false}})();
 function newAcc(i,name,col){const a={name:typeof name==='string'&&name.trim()?name.slice(0,14):'Spieler '+(i+1),col:Number.isInteger(col)&&col>=0&&col<COLS.length?col:i,xp:0,pass:0,bonus:0,boxes:0,skins:['std'],trails:['std'],booms:['std'],titles:['neu'],skin:'std',trail:'std',boom:'std',title:'neu',v:2,st:{won:0,lost:0,games:0,opened:0,hits:0}};grant(a);return a}
 function fixAcc(v,i){const a=newAcc(i);if(!v||typeof v!=='object')return a;
@@ -876,13 +883,13 @@ function mergeAcc(loc,srv){const hi=srv.xp>loc.xp?srv:loc,lo=hi===srv?loc:srv,u=
   hi.pass=Math.max(hi.pass,lo.pass);hi.bonus=Math.max(hi.bonus,lo.bonus);for(const k in hi.st)hi.st[k]=Math.max(hi.st[k]||0,lo.st[k]||0);
   if(hi===srv){hi.skin=loc.skin;hi.trail=loc.trail;hi.boom=loc.boom;hi.title=loc.title;hi.col=loc.col;hi.devEq=loc.devEq;hi.devHad=loc.devHad}
   return hi}
-function fixCols(){if(A[0].col===A[1].col)A[1].col=(A[0].col+1)%COLS.length}
+function fixCols(){const used=new Set();for(const a of A){let c=a.col,k=0;while(used.has(c)&&k++<COLS.length)c=(c+1)%COLS.length;a.col=c;used.add(c)}}
 function loadA(){let v=null;try{v=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
-  if(Array.isArray(v)&&v.length===2)return v.map(fixAcc);
-  return [0,1].map(i=>newAcc(i,S.n&&S.n[i],S.c&&S.c[i]))}
-function saveA(){for(const i of [0,1]){const o=ONL[i];if(o){o.d=packAcc(A[i]);o.v++}else GU[i]=A[i]}
+  if(Array.isArray(v)&&(v.length===2||v.length===4))return SEATS.map(i=>v[i]?fixAcc(v[i],i):newAcc(i));
+  return SEATS.map(i=>newAcc(i,S.n&&S.n[i],S.c&&S.c[i]))}
+function saveA(){for(const i of SEATS){const o=ONL[i];if(o){o.d=packAcc(A[i]);o.v++}else GU[i]=A[i]}
   try{localStorage.setItem(AKEY,JSON.stringify(GU))}catch(e){}
-  if(ONL[0]||ONL[1]){saveOnl();schedSync()}}
+  if(ONL.some(Boolean)){saveOnl();schedSync()}}
 function lvInfo(xp){let L=1,r=xp;while(L<LMAX&&r>=lvCost(L)){r-=lvCost(L);L++}if(L>=LMAX)return{L,into:(xp-XPMAX)%BON,need:BON,max:true};return{L,into:r,need:lvCost(L),max:false}}
 function give(a,rw){if(rw.t==='box')a.boxes++;else if(CAT[rw.t]){const o=a[CAT[rw.t].own];if(!o.includes(rw.id))o.push(rw.id)}}
 function grant(a,skipBox){const inf=lvInfo(a.xp),got=[];
@@ -901,7 +908,7 @@ function rollBox(a){if(!(a.boxes>0))return null;a.boxes--;a.st.opened++;const po
   saveA();return res}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function makeCode(){const o=A.map(a=>({n:a.name,...packAcc(a)}));return 'KD1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-function parseCode(raw){raw=String(raw).replace(/\s+/g,'');if(!raw.startsWith('KD1:'))return null;try{const v=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));if(!Array.isArray(v)||v.length!==2||!v.every(o=>o&&typeof o==='object'))return null;return v.map((o,i)=>unpackAcc(o,i,o.n))}catch(e){return null}}
+function parseCode(raw){raw=String(raw).replace(/\s+/g,'');if(!raw.startsWith('KD1:'))return null;try{const v=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));if(!Array.isArray(v)||(v.length!==2&&v.length!==4)||!v.every(o=>o&&typeof o==='object'))return null;return SEATS.map(i=>v[i]?unpackAcc(v[i],i,v[i].n):null)}catch(e){return null}}
 /* online accounts: name + 4-digit PIN, stored on the server (Supabase RPC) */
 const OKEY='kraterduell-online';
 const ONLINE=Object.assign({url:'',key:''},(typeof window.KD_ONLINE==='object'&&window.KD_ONLINE)||{});
@@ -913,18 +920,18 @@ async function rpc(fn,args,keep){if(!ON)return null;const ctl=new AbortControlle
 function packAcc(a){return{c:a.col,x:a.xp,p:a.pass,b:a.bonus,o:a.boxes,s:a.skins.filter(x=>x!=='std'),t:a.trails.filter(x=>x!=='std'),bo:a.booms.filter(x=>x!=='std'),ti:a.titles.filter(x=>x!=='neu'),es:a.skin,et:a.trail,eb:a.boom,eti:a.title,st:a.st,lv:lvInfo(a.xp).L,v:2}}
 function unpackAcc(o,i,name){o=o&&typeof o==='object'?o:{};return fixAcc({name,col:o.c,xp:o.x,pass:o.p,bonus:o.b,boxes:o.o,skins:o.s,trails:o.t,booms:o.bo,titles:o.ti,skin:o.es,trail:o.et,boom:o.eb,title:o.eti,st:o.st,v:o.v},i)}
 function loadOnl(){let v=null;try{v=JSON.parse(localStorage.getItem(OKEY)||'null')}catch(e){}
-  if(!ON||!Array.isArray(v)||v.length!==2)return[null,null];
+  if(!ON||!Array.isArray(v)||(v.length!==2&&v.length!==4))return[null,null,null,null];
   const n=x=>Math.max(0,Math.floor(+x)||0);
-  return v.map(o=>o&&typeof o.n==='string'&&typeof o.tok==='string'?{n:o.n.slice(0,14),tok:o.tok,d:o.d&&typeof o.d==='object'?o.d:{},p:{h:n(o.p&&o.p.h),w:n(o.p&&o.p.w),g:n(o.p&&o.p.g)},v:n(o.v),sv:n(o.sv),bad:!!o.bad,dev:!!o.dev}:null)}
+  return SEATS.map(i=>v[i]).map(o=>o&&typeof o.n==='string'&&typeof o.tok==='string'?{n:o.n.slice(0,14),tok:o.tok,d:o.d&&typeof o.d==='object'?o.d:{},p:{h:n(o.p&&o.p.h),w:n(o.p&&o.p.w),g:n(o.p&&o.p.g)},v:n(o.v),sv:n(o.sv),bad:!!o.bad,dev:!!o.dev}:null)}
 function saveOnl(){try{localStorage.setItem(OKEY,JSON.stringify(ONL))}catch(e){}}
 function pend(o){return o.v!==o.sv||o.p.h>0||o.p.w>0||o.p.g>0}
 let GU=loadA(),ONL=loadOnl();
-let A=[0,1].map(i=>ONL[i]?setDev(unpackAcc(ONL[i].d,i,ONL[i].n),ONL[i].dev):GU[i]);fixCols();
-const SY={tm:0,run:null,fail:0,st:['','']};
+let A=SEATS.map(i=>ONL[i]?setDev(unpackAcc(ONL[i].d,i,ONL[i].n),ONL[i].dev):GU[i]);fixCols();
+const SY={tm:0,run:null,fail:0,st:['','','','']};
 function schedSync(ms){if(!ON)return;clearTimeout(SY.tm);SY.tm=setTimeout(syncNow,ms==null?1500:ms)}
 function syncNow(){if(!ON)return Promise.resolve();if(SY.run)return SY.run.then(()=>syncNow());const p=doSync();SY.run=p.then(()=>{SY.run=null},()=>{SY.run=null});return SY.run}
 async function doSync(){let fail=false,more=false;
-  for(const i of [0,1]){const o=ONL[i];if(!o||o.bad||!pend(o))continue;
+  for(const i of SEATS){const o=ONL[i];if(!o||o.bad||!pend(o))continue;
     const h=Math.min(120,o.p.h),w=Math.min(3,o.p.w),g=Math.min(3,o.p.g),v=o.v;
     SY.st[i]='sync';syncUI();
     {const me=await rpc('kd_me',{p_token:o.tok});if(ONL[i]!==o)continue;
@@ -939,18 +946,18 @@ async function doSync(){let fail=false,more=false;
   syncUI()}
 function syncUI(){if(!$('menu').classList.contains('hide'))accUI();if(KB.open&&KB.step==='me')kbRender()}
 async function onlStart(){if(!ON)return;
-  for(const i of [0,1]){const o=ONL[i];if(!o||o.bad)continue;if(pend(o)){SY.st[i]='sync';continue}
+  for(const i of SEATS){const o=ONL[i];if(!o||o.bad)continue;if(pend(o)){SY.st[i]='sync';continue}
     const res=await rpc('kd_me',{p_token:o.tok});
     if(ONL[i]!==o)continue;
     if(res&&res.ok){o.dev=!!res.dev;if(!pend(o)){A[i]=unpackAcc(res.data,i,res.name);A[i].st.hits=+res.hits||0;o.n=res.name}setDev(A[i],o.dev);o.d=packAcc(A[i]);SY.st[i]='ok'}
     else if(res&&res.err==='session'){o.bad=true;SY.st[i]='bad'}
     else SY.st[i]='off'}
-  const c1=A[1].col;fixCols();if(A[1].col!==c1)saveA();saveOnl();syncUI();schedSync(500)}
+  const c1=A.map(a=>a.col).join();fixCols();if(A.map(a=>a.col).join()!==c1)saveA();saveOnl();syncUI();schedSync(500)}
 addEventListener('online',()=>schedSync(200));
-document.addEventListener('visibilitychange',()=>{if(!(ONL[0]||ONL[1]))return;if(document.hidden)syncNow();else if(!M)onlStart()});
+document.addEventListener('visibilitychange',()=>{if(!ONL.some(Boolean))return;if(document.hidden)syncNow();else if(!M)onlStart()});
 const NAME_RE=/^[A-Za-zÄÖÜäöüß0-9 ._-]$/;
 function cleanName(v){return String(v).replace(/\s+/g,' ').trim()}
-function isDefName(v){return /^Spieler [12]$/.test(cleanName(v))}
+function isDefName(v){return /^Spieler [1-4]$/.test(cleanName(v))}
 function nameTag(i){const o=ONL[i];if(o){if(o.bad)return['Neu anmelden','warn'];const t=SY.st[i];return t==='off'?['Offline','warn']:t==='sync'?['Speichert …','on']:['Online','on']}return ON?['Anmelden','go']:['Ändern','go']}
 function syncText(i){const o=ONL[i];if(!o)return'';if(o.bad)return'Die Anmeldung ist abgelaufen. Melde dich neu an.';if(SY.st[i]==='off')return'Gerade keine Verbindung. Der Fortschritt wird gespeichert, sobald du wieder Internet hast.';return pend(o)?'Speichert …':'Dein Fortschritt ist online gespeichert.'}
 
@@ -1339,9 +1346,7 @@ function seatCols(P){const used=new Set();for(const p of P){if(p.ci>=0&&!used.ha
   const nm={};for(const p of P){nm[p.name]=(nm[p.name]||0)+1;if(nm[p.name]>1)p.name=p.name.slice(0,12)+' '+nm[p.name]}}
 function mkM(P,o){for(const p of P)Object.assign(p,{wins:0,dmg:0,shots:0,hits:0,rh:0,rd:0,xp:0});return Object.assign({p:P,tw:[0,0],round:1},o)}
 function startMatch(){
-  const four=S.teams===2,P=[seatAcc(0,0),S.bot?seatBot(S.bot):seatAcc(1,1)];
-  if(!S.bot)P[1].ci=A[1].col;else P[1].ci=A[1].col;
-  if(four){for(const i of [2,3])P.push(S.bot34?seatBot(S.bot34):seatGuest(i));for(const i of [2,3])if(!P[i].bot)P[i].lv=(P[i-2].bot?P[0]:P[i-2]).lv}
+  const n=S.teams===2?4:2,P=SEATS.slice(0,n).map(i=>{const b=seatB(i),p=b?seatBot(b):seatAcc(i,i);p.ci=A[i].col;return p});
   seatCols(P);
   M=mkM(P,{rounds:S.rounds,windMul:S.wind,size:S.size,mode:S.mode});
   cam.z=1;cam.over=false;
@@ -2896,7 +2901,7 @@ function layout(){
   const sp=getComputedStyle($('sap'));view.sl=parseFloat(sp.paddingLeft)||0;view.sr=parseFloat(sp.paddingRight)||0;
   hudFit();
   viewCalc();renderBg();
-  if(!$('menu').classList.contains('hide'))for(const i of [0,1])sizeCv($('tk'+i));
+  if(!$('menu').classList.contains('hide'))for(const i of SEATS)sizeCv($('tk'+i));
 }
 if(window.ResizeObserver)new ResizeObserver(()=>{if(R&&!R.demo)hudFit()}).observe($('top'));
 // player cards and top bar share the first row: size the cards to the space left beside the bar (safe areas included), or move the bar below them
@@ -3022,7 +3027,7 @@ const KB={open:false,i:0,step:'name',name:'',pin:'',pin1:'',shift:true,num:false
 const KL=[['q','w','e','r','t','z','u','i','o','p','ü'],['a','s','d','f','g','h','j','k','l','ö','ä'],['⇧','y','x','c','v','b','n','m','ß','⌫'],['123','␣','OK']];
 const KD=[['1','2','3','4','5','6','7','8','9','0'],['-','_','.','⌫'],['ABC','␣','OK']];
 const KP=[['1','2','3'],['4','5','6'],['7','8','9'],['','0','⌫']];
-function openAcct(i){if(i===1&&S.bot>0)return;const o=ONL[i];Object.assign(KB,{open:true,i,pin:'',pin1:'',busy:false,num:false});
+function openAcct(i){if(seatB(i)>0)return;const o=ONL[i];Object.assign(KB,{open:true,i,pin:'',pin1:'',busy:false,num:false});
   KB.step=o?(o.bad?'pin':'me'):'name';KB.name=o?o.n:(isDefName(A[i].name)?'':cleanName(A[i].name).slice(0,14));KB.shift=!KB.name;
   kbMsg(o&&o.bad?'Deine Anmeldung ist abgelaufen. Gib deine PIN ein.':'',o&&o.bad);show('acct',true);kbRender();sfx('click',0,1)}
 function closeAcct(){KB.open=false;KB.busy=false;show('acct',false);accUI()}
@@ -3063,7 +3068,7 @@ function kbPress(k){const st=KB.step;if(KB.busy)return;sfx('key',0,1);
 async function kbNext(){const nm=cleanName(KB.name),i=KB.i;
   if(!ON){A[i].name=nm||('Spieler '+(i+1));saveA();closeAcct();return}
   if(nm.length<2){kbMsg('Der Name braucht mindestens 2 Zeichen.',1);return}
-  const o2=ONL[1-i];if(o2&&o2.n.toLowerCase()===nm.toLowerCase()){kbMsg(`Dieses Konto ist schon bei Spieler ${2-i} angemeldet.`,1);return}
+  const j=SEATS.findIndex(k=>k!==i&&ONL[k]&&ONL[k].n.toLowerCase()===nm.toLowerCase());if(j>=0){kbMsg(`Dieses Konto ist schon bei Spieler ${j+1} angemeldet.`,1);return}
   KB.name=nm;kbBusy(true,'Suche Konto …');
   const res=await rpc('kd_exists',{p_name:nm});if(!KB.open||KB.i!==i)return;KB.busy=false;
   if(!res||!res.ok){kbMsg('Keine Verbindung zum Server. Prüfe dein Internet oder spiel als Gast.',1);kbRender();return}
@@ -3093,7 +3098,7 @@ function onlIn(i,res){const old=ONL[i];let a=unpackAcc(res.data,i,res.name),p={h
   setDev(a,!!res.dev);
   a.st.hits=(+res.hits||0)+p.h;
   ONL[i]={n:res.name,tok:res.token,d:packAcc(a),p,v,sv:0,bad:false,dev:!!res.dev};
-  A[i]=a;SY.st[i]=v?'sync':'ok';const c1=A[1].col;fixCols();if(A[1].col!==c1)saveA();saveOnl();if(v)schedSync(300);
+  A[i]=a;SY.st[i]=v?'sync':'ok';const c1=A.map(q=>q.col).join();fixCols();if(A.map(q=>q.col).join()!==c1)saveA();saveOnl();if(v)schedSync(300);
   sfx('pick',0,1);closeAcct();const pl=$('pl'+i);pl.classList.remove('flash');void pl.offsetWidth;pl.classList.add('flash')}
 async function onlOut(force){const i=KB.i,o=ONL[i];if(!o){closeAcct();return}
   if(!force&&!o.bad&&pend(o)){kbBusy(true,'Speichere Fortschritt …');for(let k=0;k<2&&pend(o)&&!o.bad;k++)await syncNow();if(!KB.open||ONL[i]!==o)return;KB.busy=false;
@@ -3148,15 +3153,15 @@ function trailPrev(cv,id,col){if(!cv.width)return;const c=prevCtx(cv),w=cv.width
   const hw=w/sc/2-5,f=u=>[-hw+u*2*hw,12-Math.sin(u*Math.PI*.8+.1)*22],{P,base}=arcPts(0,.86,.035,f);
   c.globalCompositeOperation='lighter';drawTrail(c,P,col,3,id);trailDeco(c,P,P.length/2,id,3,base,col);
   const hx=P[P.length-2],hy=P[P.length-1];c.fillStyle=col;c.globalAlpha=.3;c.beginPath();c.arc(hx,hy,8,0,TAU);c.fill();c.globalAlpha=1;c.beginPath();c.arc(hx,hy,3,0,TAU);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(hx,hy,1.5,0,TAU);c.fill();c.globalCompositeOperation='source-over'}
-function menuPrev(){for(const i of [0,1]){const cv=$('tk'+i),bot=i===1&&S.bot>0;if(cv.width)tankPrev(cv,bot?SKD[BOTS[S.bot].skin]:SKD[A[i].skin],COLS[A[i].col],i)}}
+function menuPrev(){for(const i of SEATS){const cv=$('tk'+i),b=seatB(i),bot=b>0;if(cv&&cv.width&&cv.offsetParent)tankPrev(cv,bot?SKD[BOTS[b].skin]:SKD[A[i].skin],COLS[A[i].col],i)}}
 
 /* accounts in the menu */
-function accUI(){for(const i of [0,1]){const a=A[i],inf=lvInfo(a.xp),col=COLS[a.col],pl=$('pl'+i);pl.style.setProperty('--pc',col);pl.style.setProperty('--pcg',col+'55');
+function accUI(){for(const i of SEATS){const a=A[i],inf=lvInfo(a.xp),col=COLS[a.col],pl=$('pl'+i);pl.style.setProperty('--pc',col);pl.style.setProperty('--pcg',col+'55');
   $('lv'+i).textContent='Stufe '+inf.L;$('xb'+i).style.width=Math.round(inf.into/inf.need*100)+'%';
   $('bx'+i).textContent=a.boxes?(a.boxes===1?'1 Box':a.boxes+' Boxen'):(TID[a.title]||TID.neu).name;
   $('bb'+i).textContent=a.boxes?String(a.boxes):'';
-  const bot=i===1&&S.bot>0,nb=$('n'+i),o=ONL[i],tg=$('ns'+i);pl.classList.toggle('bot',bot);pl.classList.toggle('onl',!!o&&!bot);nb.disabled=bot;$('gar'+i).disabled=bot;
-  if(bot){const B=BOTS[S.bot];$('lv'+i).textContent='Bot · '+B.lab;$('bx'+i).textContent='Computergegner';$('bb'+i).textContent='';$('nt'+i).textContent=B.name;tg.textContent='Bot';tg.className='';$('gar'+i).setAttribute('aria-label','Spieler 2 ist ein Bot');nb.setAttribute('aria-label','Spieler 2 ist ein Bot')}
+  const sb=seatB(i),bot=sb>0,nb=$('n'+i),bs=$('bs'+i);if(bs)bs.value=String(sb);const o=ONL[i],tg=$('ns'+i);pl.classList.toggle('bot',bot);pl.classList.toggle('onl',!!o&&!bot);nb.disabled=bot;$('gar'+i).disabled=bot;
+  if(bot){const B=BOTS[sb];$('lv'+i).textContent='Bot · '+B.lab;$('bx'+i).textContent='Computergegner';$('bb'+i).textContent='';$('nt'+i).textContent=B.name;tg.textContent='Bot';tg.className='';$('gar'+i).setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`);nb.setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`)}
   else{$('gar'+i).setAttribute('aria-label',`Garage von Spieler ${i+1} öffnen`);$('nt'+i).textContent=a.name;const [tt,tc]=nameTag(i);tg.textContent=tt;tg.className=tc;nb.setAttribute('aria-label',`Spieler ${i+1}: ${a.name}. ${o?'Konto verwalten':ON?'Anmelden oder neues Konto':'Namen ändern'}`)}
   if(R&&R.demo&&R.tanks[i])R.tanks[i].col=col}if($('o-tm'))teamUI()}
 
@@ -3192,11 +3197,11 @@ function renderGar(){
       const art=GS.tab==='title'?`<span class="tt">${it.name}</span>`:cvs(96,58,`data-${GS.tab==='skin'?'psk':GS.tab==='trail'?'ptr':'pbm'}="${it.id}"`);
       return`<button class="it${o?'':' lock'}${eq===it.id?' on':''}${pv&&pv.id===it.id?' pv':''}" style="--rc:${rc[1]}" data-k="${GS.tab}" data-id="${it.id}"${o||GS.tab==='skin'?'':' aria-disabled="true"'}>${eq===it.id?'<span class="tag">AN</span>':''}${art}${GS.tab==='title'?'':`<b>${it.name}</b>`}<small>${lab}</small></button>`}).join('')+'</div>';
     h+=`<p class="note">${pv?`<b>${pv.name}:</b> ${pv.rar==='p'?`schaltest du mit Stufe ${pv.lv} frei.`:`steckt in Lootboxen (${RAR[pv.rar][0]}).`} `:''}${own.filter(id=>!C.D[id].ex).length} von ${C.L.filter(it=>!it.ex).length} gesammelt. Antippen zum Ausrüsten.${GS.tab==='skin'?' Gesperrte Panzer antippen, um sie dir anzusehen.':''}${GS.tab==='trail'?' Die Spur sieht man hinter jedem deiner Schüsse.':GS.tab==='boom'?' So sehen die Explosionen deiner Schüsse aus.':GS.tab==='title'?' Der Titel steht unter deinem Namen im Menü, zu Rundenbeginn und am Ende.':''}</p>`}
-  else if(GS.tab==='col'){h='<div class="sw lg">'+COLS.map((c,k)=>`<button data-c="${k}" style="--c:${c}" aria-label="Farbe ${k+1}" class="${a.col===k?'on':''}"></button>`).join('')+'</div><p class="note">Die Farbe zeigt, welcher Panzer dir gehört. Beide Spieler haben immer verschiedene Farben.</p>'}
+  else if(GS.tab==='col'){h='<div class="sw lg">'+COLS.map((c,k)=>`<button data-c="${k}" style="--c:${c}" aria-label="Farbe ${k+1}" class="${a.col===k?'on':''}"></button>`).join('')+'</div><p class="note">Die Farbe zeigt, welcher Panzer dir gehört. Alle Spieler haben immer verschiedene Farben.</p>'}
   else{
     h=(STORE_OK?'':'<p class="warn" style="margin:0 0 10px">Hier kann das Spiel den Fortschritt nicht selbst speichern, zum Beispiel wenn es als lange Adresse geöffnet ist. Kopiere vor dem Schließen den Code und füge ihn beim nächsten Start hier wieder ein.</p>')+
-    `<div class="sv"><p class="note" style="margin:0">${STORE_OK?'Der Fortschritt beider Spieler wird automatisch auf diesem Gerät gespeichert. Mit dem Code kannst du ihn zusätzlich sichern oder auf ein anderes Gerät mitnehmen.':'Der Code enthält Stufen, XP, Lootboxen, Skins und Spuren von beiden Spielern.'}</p>
-<h3>Spielstand-Code (beide Spieler)</h3><textarea id="scode" readonly rows="3" spellcheck="false">${esc(makeCode())}</textarea>
+    `<div class="sv"><p class="note" style="margin:0">${STORE_OK?'Der Fortschritt aller Spieler wird automatisch auf diesem Gerät gespeichert. Mit dem Code kannst du ihn zusätzlich sichern oder auf ein anderes Gerät mitnehmen.':'Der Code enthält Stufen, XP, Lootboxen, Skins und Spuren von allen Spielern.'}</p>
+<h3>Spielstand-Code (alle Spieler)</h3><textarea id="scode" readonly rows="3" spellcheck="false">${esc(makeCode())}</textarea>
 <div class="row"><button class="big s" id="scopy">Code kopieren</button><span class="note" id="smsg" style="margin:0"></span></div>
 <h3>Code laden</h3><textarea id="sin" rows="2" placeholder="Code hier einfügen" autocomplete="off" spellcheck="false"></textarea>
 <div class="row"><button class="ghost" id="sload">Laden</button><span class="note" id="lmsg" style="margin:0"></span></div></div>`}
@@ -3221,11 +3226,11 @@ function copyCode(){const ta=$('scode'),m=$('smsg'),ok=()=>{m.textContent='Kopie
   const fb=()=>{try{sel();if(document.execCommand('copy')){ok();return}}catch(e){}sel();m.textContent='Markiert. Jetzt „Kopieren“ wählen.'};
   try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(ta.value).then(ok,fb);else fb()}catch(e){fb()}}
 function loadCode(){const raw=$('sin').value,v=parseCode(raw);if(!v){GS.lc=null;$('lmsg').textContent='Dieser Code passt nicht.';return}
-  const gi=[0,1].filter(i=>!ONL[i]);
+  const gi=SEATS.filter(i=>!ONL[i]&&v[i]);
   if(gi.length&&!(GS.lc&&GS.lc.raw===raw&&performance.now()-GS.lc.t<8000)){GS.lc={raw,t:performance.now()};$('sload').textContent='Wirklich laden?';
     $('lmsg').textContent='Ersetzt '+gi.map(i=>`${A[i].name} (Stufe ${lvInfo(A[i].xp).L}) durch Stufe ${lvInfo(v[i].xp).L}`).join(' und ')+'. Nochmal tippen zum Bestätigen.';sfx('click',0,1);return}
   GS.lc=null;
-  let k=0;for(const i of [0,1])if(!ONL[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k===2?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Beide Spieler sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
+  let k=0;for(const i of SEATS)if(!ONL[i]&&v[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k===gi.length&&k?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Beide Spieler sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
 $('gx').addEventListener('click',closeGarage);
 $('wpx').addEventListener('click',()=>{pvEnd();sfx('click',0,1)});
 $('gopen').addEventListener('click',()=>openBox(GS.i,'gar'));
@@ -3235,7 +3240,7 @@ $('gbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     else if(b.dataset.k==='skin'){GS.ps=GS.ps===b.dataset.id?'':b.dataset.id;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}}
   else if(b.dataset.pv){openPv(b.dataset.pv)}
   else if(b.dataset.wi){GS.wi=GS.wi===b.dataset.wi?'':b.dataset.wi;const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;const d=$('wdesc');if(GS.wi&&d&&d.scrollIntoView)d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});sfx('click',0,1)}
-  else if(b.dataset.c!=null){const k=+b.dataset.c,o=A[1-GS.i];if(o.col===k)o.col=a.col;a.col=k;saveA();renderGar();accUI();sfx('click',0,1)}
+  else if(b.dataset.c!=null){const k=+b.dataset.c,o=A.find((q,j)=>j!==GS.i&&q.col===k);if(o)o.col=a.col;a.col=k;saveA();renderGar();accUI();sfx('click',0,1)}
   else if(b.id==='scopy')copyCode();
   else if(b.id==='sload')loadCode()});
 
@@ -3314,21 +3319,21 @@ function endRows(){if(!M||!M.ei)return;$('ea').innerHTML=M.ei.map((f,i)=>{if(!f)
   const sub=(up?`<i>Stufe ${inf.L} erreicht!</i>`:`Stufe ${inf.L}${inf.max?' (max)':''} · ${inf.into} / ${inf.need} XP`)+(rw.length?` Neu: ${rw.join(', ')}`:'')+(f.bn?`. ${f.bn}.`:'');
   return`<div class="ea" style="--pc:${M.p[i].col}"><i class="dot"></i><div class="eai"><b><span>${esc(M.p[i].name)}${M.p[i].title?` <small class="ti">${esc(M.p[i].title)}</small>`:''}</span><em>+${f.x} XP</em></b><div class="xb"><i style="width:${Math.round(inf.into/inf.need*100)}%"></i></div><small>${sub}</small></div>${a.boxes>0?`<button class="ghost gbtn" data-o="${f.acc}">Lootbox<em>${a.boxes}</em></button>`:''}</div>`}).join('')}
 $('ea').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)openBox(+b.dataset.o,'end')});
-function teamUI(){$('menu').classList.toggle('four',S.teams===2);const p2=S.bot?BOTS[S.bot].name:(A[1].name||'Spieler 2'),m=S.bot34?'Bot '+BOTS[S.bot34].lab:'';
-  $('tdesc').textContent=`Team 1: ${A[0].name||'Spieler 1'} und ${m||'Spieler 3'}. Team 2: ${p2} und ${m||'Spieler 4'}. Die Teams sind abwechselnd dran, im Team wechselt ihr euch ab.${S.bot34?'':' Spieler 3 und 4 spielen als Gäste ohne eigenen Fortschritt.'}`;$('mdesc').textContent=mDesc(S.mode)}
+function teamUI(){$('menu').classList.toggle('four',S.teams===2);const nm=i=>seatB(i)?BOTS[seatB(i)].name:(A[i].name||'Spieler '+(i+1));
+  $('tdesc').textContent=S.teams===2?`Team 1: ${nm(0)} und ${nm(2)}. Team 2: ${nm(1)} und ${nm(3)}. Die Teams sind abwechselnd dran, im Team wechselt ihr euch ab.`:'';
+  $('bhint').textContent=S.teams===2?'Wer fehlt, wird ein Bot: tippe oben in der Karte auf „Spieler 2 ▾“, „Spieler 3 ▾“ oder „Spieler 4 ▾“. Gegen drei Bots spielst du allein.':'Gegen den Computer: tippe oben in der Karte auf „Spieler 2 ▾“ und wähle einen Bot.';
+  $('mdesc').textContent=mDesc(S.mode)}
 function mDesc(v){let d=MDESC[v]||'';if(S.teams!==2)return d;
   if(v==='punkte')d=d.replace('Nach 8 Schüssen pro Spieler','Nach 4 Schüssen pro Spieler');if(v==='ball')d=d.replace('nach 10 Schüssen pro Spieler','nach 5 Schüssen pro Spieler');
   if(v==='salve')d='Alle vier zielen nacheinander, dann fliegen alle Schüsse gleichzeitig. Wer zuerst zielt, wechselt jede Salve.';return d}
 function buildMenu(){
-  for(const i of [0,1]){$('n'+i).addEventListener('click',()=>openAcct(i));$('gar'+i).addEventListener('click',()=>openGarage(i))}
+  for(const i of SEATS){$('n'+i).addEventListener('click',()=>openAcct(i));$('gar'+i).addEventListener('click',()=>openGarage(i));const bs=$('bs'+i);
+    if(bs)bs.addEventListener('change',()=>{setSeatB(i,clamp(Math.floor(+bs.value)||0,0,4));saveS();accUI();sizeCv($('tk'+i));sfx('click',0,1)})}
   $('lbb').classList.toggle('hide',!ON);
   $('nosave').classList.toggle('hide',STORE_OK);
   accUI();
   seg('o-o',MODES,()=>S.mode,v=>{S.mode=v;$('mdesc').textContent=mDesc(v)});$('mdesc').textContent=mDesc(S.mode);
-  seg('o-tm',[[1,'1 gegen 1'],[2,'2 gegen 2']],()=>S.teams,v=>{S.teams=v;teamUI()});
-  const BOTS2=BOTL.map(b=>[b[0],b[1].replace('Bot ','')]);
-  seg('o-b',BOTS2,()=>S.bot,v=>{S.bot=v;accUI();teamUI()});
-  seg('o-b34',BOTS2,()=>S.bot34,v=>{S.bot34=v;teamUI()});teamUI();
+  seg('o-tm',[[1,'1 gegen 1'],[2,'2 gegen 2']],()=>S.teams,v=>{S.teams=v;teamUI();for(const i of SEATS)sizeCv($('tk'+i))});teamUI();
   seg('o-z',SIZES.map(z=>[z[0],z[1]]),()=>S.size,v=>S.size=v);
   seg('o-m',MAPS,()=>S.map,v=>S.map=v);
   seg('o-t',THL,()=>S.theme,v=>S.theme=v);
@@ -3734,7 +3739,7 @@ function loop(now){
 
 function start(data){
   if(data&&data.S&&data.S.n)S=fixS(data.S);
-  if(data&&Array.isArray(data.A)&&data.A.length===2){GU=data.A.map(fixAcc);A=[0,1].map(i=>ONL[i]?A[i]:GU[i]);fixCols()}
+  if(data&&Array.isArray(data.A)&&(data.A.length===2||data.A.length===4)){GU=SEATS.map(i=>data.A[i]?fixAcc(data.A[i],i):GU[i]);A=SEATS.map(i=>ONL[i]?A[i]:GU[i]);fixCols()}
   buildMenu();g3Apply();
   if(data&&data.M&&data.M.p){M=data.M;if(!M.size)M.size='mittel';if(!M.tw)M.tw=[M.p[0].wins||0,M.p[1].wins||0];M.p.forEach((p,i)=>{if(p.acc===undefined&&i<2){const a=A[i];if(p.bot){p.acc=null;return}p.acc=i;p.skin=p.skin||a.skin;p.trail=p.trail||a.trail;p.boom=p.boom||a.boom;if(p.lv==null)p.lv=lvInfo(a.xp).L}});if(!MODES.some(m=>m[0]===M.mode))M.mode='duell';show('menu',false);newRound(false);openPause()}
   else{show('menu',true);newRound(true)}

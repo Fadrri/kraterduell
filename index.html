@@ -897,7 +897,12 @@ function syncText(i){const o=ONL[i];if(!o)return'';if(o.bad)return'Die Anmeldung
 /* audio */
 let AC=null,NB=null,NB4=null,MG=null,MU=null,AMB=null,REV=null,DLY=null,lastBoom=0,lastWall=0;
 function vols(){if(!AC)return;const t=AC.currentTime,m=S.mute?0:1;MG.gain.setTargetAtTime(.55*S.vs*m,t,.04);MU.gain.setTargetAtTime(.6*S.vm*m,t,.08);AMB.gain.setTargetAtTime(.6*S.vs*m,t,.2)}
-function unlockAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
+// iOS only lets audio start inside a real user activation (touchend/click/keydown, not a touch pointerdown),
+// and the context only truly wakes once a sound is started in that same gesture: play one silent sample then.
+function unlockAudio(e){try{if(e&&e.type==='pointerdown'&&e.pointerType!=='mouse')return;
+  if(AC&&AC.state==='running')return;
+  if(AC&&AC.state==='closed')AC=null;
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();AC.onstatechange=()=>{if(AC&&AC.state==='running')vols()};
     const CMP=AC.createDynamicsCompressor();CMP.threshold.value=-10;CMP.knee.value=8;CMP.ratio.value=4;CMP.attack.value=.004;CMP.release.value=.2;CMP.connect(AC.destination);
     MG=AC.createGain();MU=AC.createGain();AMB=AC.createGain();for(const g of [MG,MU,AMB]){g.gain.value=0;g.connect(CMP)}
     const sr=AC.sampleRate,mk=(sec,ch)=>{const b=AC.createBuffer(ch,sr*sec|0,sr);for(let c=0;c<ch;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return b};
@@ -907,7 +912,8 @@ function unlockAudio(){try{if(!AC){const C=window.AudioContext||window.webkitAud
     const rg=AC.createGain();rg.gain.value=.42;REV.connect(rg);rg.connect(MU);
     DLY=AC.createDelay(1.5);DLY.delayTime.value=.39;const fb=AC.createGain(),df=AC.createBiquadFilter(),dg=AC.createGain();fb.gain.value=.36;df.type='lowpass';df.frequency.value=2300;dg.gain.value=.55;DLY.connect(df);df.connect(fb);fb.connect(DLY);df.connect(dg);dg.connect(MU);
     vols()}
-  if(AC.state!=='running')AC.resume()}catch(e){}}
+  const b=AC.createBuffer(1,1,AC.sampleRate),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);
+  const p=AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
 function tone(type,f0,f1,dur,vol,t0=0){const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.03)}
 function noise(dur,vol,ft,f0,f1,t0=0){const t=AC.currentTime+t0,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.3);s.stop(t+dur+.03)}
 function sfx(k,r=30,ui=false){if(!AC||S.mute||AC.state!=='running')return;if(!ui&&(!R||R.demo))return;try{switch(k){
@@ -2771,7 +2777,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!R||R.demo)return;leaveOve
   if(e.ctrlKey||(!e.shiftKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))){const wx=(e.clientX-view.ox)/view.s,wy=(e.clientY-view.oy)/view.s;cam.z=clamp(cam.z*Math.exp(-e.deltaY*.0015),view.sMin/view.s0,1.8);const s=clamp(view.s0*cam.z,view.sMin,view.s0*1.8);cam.x=wx-(e.clientX-view.sw/2)/s;cam.y=wy-(e.clientY-view.sh/2)/s}
   else cam.x+=(e.deltaX||e.deltaY)/view.s;
   cam.tx=cam.x;cam.ty=cam.y;cam.manual=true},{passive:false});
-for(const ev of ['pointerdown','touchend','click'])document.addEventListener(ev,unlockAudio,true);
+for(const ev of ['pointerdown','pointerup','touchend','mousedown','click','keydown'])document.addEventListener(ev,unlockAudio,true);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 let rep=null,rept=null;

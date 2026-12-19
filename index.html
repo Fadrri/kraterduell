@@ -144,6 +144,8 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 var(--fh);margin:0;color:#fff;text-shadow:
 .sub{margin:8px 0 0;color:var(--mut);font-size:16px}
 .pls{grid-area:pl;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .bsel{-webkit-appearance:none;appearance:none;font:inherit;font-weight:700;color:inherit;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9c4e8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 7px center;border:1px solid var(--line);border-radius:9px;padding:2px 22px 2px 8px;min-height:26px;max-width:62%;cursor:pointer}.bsel:focus-visible{outline:2px solid var(--pc,#29f0ff)}
+.bsel{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.plh .bsel~em{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.plh .bsel~em{display:none}.bsel{max-width:100%}}
 .pl.bot .bsel{border-style:dashed;color:var(--pc,#fff)}
 .pl{background:var(--pan2);border:1.5px solid var(--line);border-radius:16px;padding:10px 10px 12px}
 .pl label{font-size:13px;color:var(--mut);display:block}
@@ -855,6 +857,8 @@ function saveS(){try{localStorage.setItem('kraterduell',JSON.stringify(S))}catch
 const AKEY='kraterduell-konten',SEATS=[0,1,2,3];
 // bot level of a menu seat (0 = person); seat 1 is always a person
 function seatB(i){return i===1?S.bot:i===2?S.bot3:i===3?S.bot4:0}
+// names as the match will show them: same-named seats get numbered like seatCols does
+function menuNames(){const n=S.teams===2?4:2,c={};return SEATS.map(i=>{if(i>=n)return A[i].name;const b=seatB(i),nm=b?BOTS[b].name:((A[i].name||'').trim()||'Spieler '+(i+1));c[nm]=(c[nm]||0)+1;return c[nm]>1?nm.slice(0,12)+' '+c[nm]:nm})}
 function setSeatB(i,v){if(i===1)S.bot=v;else if(i===2)S.bot3=v;else if(i===3)S.bot4=v}
 const STORE_OK=(()=>{try{localStorage.setItem('kd-test','1');localStorage.removeItem('kd-test');return true}catch(e){return false}})();
 function newAcc(i,name,col){const a={name:typeof name==='string'&&name.trim()?name.slice(0,14):'Spieler '+(i+1),col:Number.isInteger(col)&&col>=0&&col<COLS.length?col:i,xp:0,pass:0,bonus:0,boxes:0,skins:['std'],trails:['std'],booms:['std'],titles:['neu'],skin:'std',trail:'std',boom:'std',title:'neu',v:2,st:{won:0,lost:0,games:0,opened:0,hits:0}};grant(a);return a}
@@ -3161,7 +3165,7 @@ function accUI(){for(const i of SEATS){const a=A[i],inf=lvInfo(a.xp),col=COLS[a.
   $('bx'+i).textContent=a.boxes?(a.boxes===1?'1 Box':a.boxes+' Boxen'):(TID[a.title]||TID.neu).name;
   $('bb'+i).textContent=a.boxes?String(a.boxes):'';
   const sb=seatB(i),bot=sb>0,nb=$('n'+i),bs=$('bs'+i);if(bs)bs.value=String(sb);const o=ONL[i],tg=$('ns'+i);pl.classList.toggle('bot',bot);pl.classList.toggle('onl',!!o&&!bot);nb.disabled=bot;$('gar'+i).disabled=bot;
-  if(bot){const B=BOTS[sb];$('lv'+i).textContent='Bot · '+B.lab;$('bx'+i).textContent='Computergegner';$('bb'+i).textContent='';$('nt'+i).textContent=B.name;tg.textContent='Bot';tg.className='';$('gar'+i).setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`);nb.setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`)}
+  if(bot){const B=BOTS[sb];$('lv'+i).textContent='Bot · '+B.lab;$('bx'+i).textContent='Computergegner';$('bb'+i).textContent='';$('nt'+i).textContent=menuNames()[i];tg.textContent='Bot';tg.className='';$('gar'+i).setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`);nb.setAttribute('aria-label',`Spieler ${i+1} ist ein Bot`)}
   else{$('gar'+i).setAttribute('aria-label',`Garage von Spieler ${i+1} öffnen`);$('nt'+i).textContent=a.name;const [tt,tc]=nameTag(i);tg.textContent=tt;tg.className=tc;nb.setAttribute('aria-label',`Spieler ${i+1}: ${a.name}. ${o?'Konto verwalten':ON?'Anmelden oder neues Konto':'Namen ändern'}`)}
   if(R&&R.demo&&R.tanks[i])R.tanks[i].col=col}if($('o-tm'))teamUI()}
 
@@ -3230,7 +3234,7 @@ function loadCode(){const raw=$('sin').value,v=parseCode(raw);if(!v){GS.lc=null;
   if(gi.length&&!(GS.lc&&GS.lc.raw===raw&&performance.now()-GS.lc.t<8000)){GS.lc={raw,t:performance.now()};$('sload').textContent='Wirklich laden?';
     $('lmsg').textContent='Ersetzt '+gi.map(i=>`${A[i].name} (Stufe ${lvInfo(A[i].xp).L}) durch Stufe ${lvInfo(v[i].xp).L}`).join(' und ')+'. Nochmal tippen zum Bestätigen.';sfx('click',0,1);return}
   GS.lc=null;
-  let k=0;for(const i of SEATS)if(!ONL[i]&&v[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k===gi.length&&k?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Beide Spieler sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
+  let k=0;for(const i of SEATS)if(!ONL[i]&&v[i]){A[i]=v[i];k++}fixCols();saveA();accUI();renderGar();$('lmsg').textContent=k&&k===SEATS.filter(i=>v[i]).length?'Spielstand geladen!':k?'Geladen. Angemeldete Konten bleiben, wie sie sind.':'Alle Spieler im Code sind angemeldet. Codes gelten nur für Gäste.';sfx('pick',0,1)}
 $('gx').addEventListener('click',closeGarage);
 $('wpx').addEventListener('click',()=>{pvEnd();sfx('click',0,1)});
 $('gopen').addEventListener('click',()=>openBox(GS.i,'gar'));
@@ -3319,9 +3323,9 @@ function endRows(){if(!M||!M.ei)return;$('ea').innerHTML=M.ei.map((f,i)=>{if(!f)
   const sub=(up?`<i>Stufe ${inf.L} erreicht!</i>`:`Stufe ${inf.L}${inf.max?' (max)':''} · ${inf.into} / ${inf.need} XP`)+(rw.length?` Neu: ${rw.join(', ')}`:'')+(f.bn?`. ${f.bn}.`:'');
   return`<div class="ea" style="--pc:${M.p[i].col}"><i class="dot"></i><div class="eai"><b><span>${esc(M.p[i].name)}${M.p[i].title?` <small class="ti">${esc(M.p[i].title)}</small>`:''}</span><em>+${f.x} XP</em></b><div class="xb"><i style="width:${Math.round(inf.into/inf.need*100)}%"></i></div><small>${sub}</small></div>${a.boxes>0?`<button class="ghost gbtn" data-o="${f.acc}">Lootbox<em>${a.boxes}</em></button>`:''}</div>`}).join('')}
 $('ea').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)openBox(+b.dataset.o,'end')});
-function teamUI(){$('menu').classList.toggle('four',S.teams===2);const nm=i=>seatB(i)?BOTS[seatB(i)].name:(A[i].name||'Spieler '+(i+1));
+function teamUI(){$('menu').classList.toggle('four',S.teams===2);const MN=menuNames(),nm=i=>MN[i];
   $('tdesc').textContent=S.teams===2?`Team 1: ${nm(0)} und ${nm(2)}. Team 2: ${nm(1)} und ${nm(3)}. Die Teams sind abwechselnd dran, im Team wechselt ihr euch ab.`:'';
-  $('bhint').textContent=S.teams===2?'Wer fehlt, wird ein Bot: tippe oben in der Karte auf „Spieler 2 ▾“, „Spieler 3 ▾“ oder „Spieler 4 ▾“. Gegen drei Bots spielst du allein.':'Gegen den Computer: tippe oben in der Karte auf „Spieler 2 ▾“ und wähle einen Bot.';
+  $('bhint').textContent=S.teams===2?'Wer fehlt, wird ein Bot: tippe oben in der Karte von Spieler 2, 3 oder 4 auf das Auswahlfeld ▾. Gegen drei Bots spielst du allein.':'Gegen den Computer: tippe oben in der Karte von Spieler 2 auf das Auswahlfeld ▾ und wähle einen Bot.';
   $('mdesc').textContent=mDesc(S.mode)}
 function mDesc(v){let d=MDESC[v]||'';if(S.teams!==2)return d;
   if(v==='punkte')d=d.replace('Nach 8 Schüssen pro Spieler','Nach 4 Schüssen pro Spieler');if(v==='ball')d=d.replace('nach 10 Schüssen pro Spieler','nach 5 Schüssen pro Spieler');
@@ -3333,7 +3337,7 @@ function buildMenu(){
   $('nosave').classList.toggle('hide',STORE_OK);
   accUI();
   seg('o-o',MODES,()=>S.mode,v=>{S.mode=v;$('mdesc').textContent=mDesc(v)});$('mdesc').textContent=mDesc(S.mode);
-  seg('o-tm',[[1,'1 gegen 1'],[2,'2 gegen 2']],()=>S.teams,v=>{S.teams=v;teamUI();for(const i of SEATS)sizeCv($('tk'+i))});teamUI();
+  seg('o-tm',[[1,'1 gegen 1'],[2,'2 gegen 2']],()=>S.teams,v=>{S.teams=v;accUI();for(const i of SEATS)sizeCv($('tk'+i))});teamUI();
   seg('o-z',SIZES.map(z=>[z[0],z[1]]),()=>S.size,v=>S.size=v);
   seg('o-m',MAPS,()=>S.map,v=>S.map=v);
   seg('o-t',THL,()=>S.theme,v=>S.theme=v);

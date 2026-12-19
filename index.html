@@ -55,7 +55,14 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 #chev i{width:9px;height:13px;background:rgba(255,255,255,.14);clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%,50% 50%)}
 #chev i.f{background:var(--c1)}
 
-#ctl{position:fixed;left:0;right:0;bottom:0;padding:0 max(10px,var(--sr)) max(10px,var(--sb)) max(10px,var(--sl));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto minmax(0,1fr) auto;grid-template-areas:"drv . wpn ang pow . fire";gap:8px;align-items:end;pointer-events:none}
+/* controls sit in the two bottom corners, under the thumbs; the bottom centre stays free and everything keeps clear of the home indicator */
+#ctl{position:fixed;left:0;right:0;bottom:0;padding:0 max(10px,var(--sr)) max(12px,calc(var(--sb) + 12px)) max(10px,var(--sl));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"wpn . ang fire" "drv . pow fire";gap:8px;align-items:end;pointer-events:none}
+#ctl>#drv,#ctl>#wpn{justify-self:stretch;justify-content:space-between}
+#ctl>#wpn{justify-content:flex-start}
+#fire{grid-area:fire}
+@media (min-width:1000px){
+ #ctl{grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"drv wpn . ang pow fire"}
+}
 #ctl>*{pointer-events:auto}
 #ctl.off>*{opacity:.42;pointer-events:none}
 .grp{display:flex;align-items:center;gap:2px;background:var(--pan);border:1.5px solid var(--line);border-radius:15px;height:var(--bh);padding:0 3px}
@@ -79,6 +86,7 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 #wpn small{font-size:13px;color:var(--mut);white-space:nowrap}
 #fire{grid-area:fire;height:var(--bh);min-width:108px;padding:0 20px;border-radius:15px;background:var(--fc,#29f0ff);color:#05030f;font:900 18px/1 var(--fh);box-shadow:0 0 18px var(--fcg,rgba(41,240,255,.5)),inset 0 -4px 0 rgba(0,0,0,.25)}
 #fire:active{transform:translateY(2px)}
+@media (max-width:999px){#fire{height:calc(var(--bh)*2 + 8px)}}
 @media (max-width:720px) and (orientation:landscape){
  #ctl{gap:6px}.st>div{width:48px}.fu{width:44px}#fuel{width:36px}#wpn{max-width:160px;padding-right:10px}#fire{min-width:86px;padding:0 12px;font-size:16px}
 }

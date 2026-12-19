@@ -1597,7 +1597,7 @@ function startDeath(){
   }}));
   const st=[...new Set(surv.map(t=>team(t.i)))];
   // 2 against 2: a tank is out, but both teams still stand, so the round goes on
-  if(st.length>1){R.timers.push({t:.35+dying.length*.35+.7,fn:()=>{const v=R.vol;if(from==='aim'&&R.mode==='salve'&&v&&v.k<v.o.length){const pre=v.o.slice(0,v.k).filter(i=>R.tanks[i].alive).length;v.o=v.o.filter(i=>R.tanks[i].alive);v.k=pre;if(R.tanks[R.cur].alive)R.phase='aim';else if(v.k<v.o.length){R.cur=v.o[v.k];aimStep(false)}else fireVolley();return}if(from==='aim'&&R.tanks[R.cur].alive)R.phase='aim';else{R.phase='fly';R.settle=0}}});return}
+  if(st.length>1){R.timers.push({t:.35+dying.length*.35+.7,fn:()=>{if(R.phase!=='death')return;const v=R.vol;if(from==='aim'&&R.mode==='salve'&&v&&v.k<v.o.length){const pre=v.o.slice(0,v.k).filter(i=>R.tanks[i].alive).length;v.o=v.o.filter(i=>R.tanks[i].alive);v.k=pre;if(R.tanks[R.cur].alive)R.phase='aim';else if(v.k<v.o.length){R.cur=v.o[v.k];aimStep(false)}else fireVolley();return}if(from==='aim'&&R.tanks[R.cur].alive)R.phase='aim';else{R.phase='fly';R.settle=0}}});return}
   if(st.length===1){const w=surv.find(t=>team(t.i)===st[0]);R.timers.push({t:.35+dying.length*.35+.5,fn:()=>{R.win=w;R.fwN=12;R.fwT=0;if(!cam.over){cam.tx=w.x;cam.ty=w.y-150;cam.manual=false}}})}
   R.timers.push({t:3.2,fn:roundOver});
 }
@@ -3332,7 +3332,7 @@ function hsend(o){o.q=NET.q++;o.hs=NET.hs;send(o)}
 function newHs(hs,q){NET.ghs=hs;NET.rq=q;NET.buf.clear();NET.gapT=0;NET.pck=[];NET.pckT=0;NET.desync=false;NET.behT=0}
 function rx(o,via){if(!o||typeof o!=='object'||o.f===NET.me||typeof o.f!=='string')return;if(o.to&&o.to!==NET.me)return;
   // guests only listen to the room's host
-  if(!NET.host&&o.t!=='pt'){if(o.t==='a'&&!o.to&&M&&M.p[o.i]&&M.p[o.i].dev===o.f&&o.f!==NET.hostDev){if(R&&!R.demo&&R.phase==='aim'&&R.cur===o.i&&!ctrlHere(o.i))applyTank(R.tanks[o.i],o.tk,true);return}if(NET.hostDev&&o.f!==NET.hostDev)return;if(!NET.hostDev&&o.t!=='lb'&&o.t!=='no')return}if(o.only&&!(Array.isArray(o.only)&&o.only.includes(NET.me)))return;
+  if(!NET.host&&o.t!=='pt'){if(o.t==='a'&&!o.to&&o.f&&M&&M.p[o.i]&&M.p[o.i].dev===o.f&&o.f!==NET.hostDev){if(R&&!R.demo&&R.phase==='aim'&&R.cur===o.i&&!ctrlHere(o.i))applyTank(R.tanks[o.i],o.tk,true);return}if(NET.hostDev&&o.f!==NET.hostDev)return;if(!NET.hostDev&&o.t!=='lb'&&o.t!=='no')return}if(o.only&&!(Array.isArray(o.only)&&o.only.includes(NET.me)))return;
   if(o.t==='pt'){const n=Math.floor(+o.n),i=Math.floor(+o.i);if(!(n>0&&n<=64&&i>=0&&i<n)||typeof o.pid!=='string')return;if(!NET.host&&NET.hostDev&&o.f!==NET.hostDev)return;o.i=i;let P=NET.parts.get(o.pid);if(P&&P.n!==n)return;if(!P){if(NET.parts.size>20)return;P={n,got:0,d:[],t:nNow()};NET.parts.set(o.pid,P)}if(P.d[o.i]==null){P.d[o.i]=String(o.d);P.got++}
     if(P.got===P.n){NET.parts.delete(o.pid);let m=null;try{m=JSON.parse(P.d.join(''))}catch(e){}if(m)rx(m,via)}return}
   const p=peer(o.f);p.last=nNow();if(p.gone&&o.t!=='bye'){p.gone=0;netSeen(o.f)}NET.lastMsg=nNow();
@@ -3400,13 +3400,14 @@ function cfgOut(){return{mode:S.mode,size:S.size,map:S.map,theme:S.theme,wind:S.
 /* ---------- messages ---------- */
 function handle(o,via,p){const t=o.t;
   if(t==='sig'){rtcSig(o,p).catch(()=>{});return}
-  if(t==='pi'){send({t:'po',ts:o.ts},o.f);if(!NET.host&&o.f===NET.hostDev&&o.hs===NET.ghs&&o.q!=null){if(+o.q>NET.rq){if(!NET.behT)NET.behT=nNow()}else NET.behT=0}if(!NET.host&&o.rtt&&!p.open){p.rtt=+o.rtt||0;netUI()}return}
+  if(t==='pi'){send({t:'po',ts:o.ts},o.f);if(!NET.host&&o.f===NET.hostDev&&o.hs===NET.ghs&&o.q!=null){if(+o.q>NET.rq){if(!NET.behT)NET.behT=nNow();NET.behQ=+o.q}else NET.behT=0}if(!NET.host&&o.rtt&&!p.open){p.rtt=+o.rtt||0;netUI()}return}
   if(t==='po'){p.rtt=Math.max(1,nNow()-(+o.ts||0));p.via=via;netUI();return}
   if(t==='bye'){netLost(p,true);return}
   if(NET.host)return hostMsg(o,via,p);
   if(o.f!==NET.hostDev&&NET.hostDev)return;
   if(t==='no'){NET.view='err';NET.err=o.why==='voll'?'Der Raum ist schon voll.':o.why==='ver'?'Ihr habt verschiedene Spielversionen. Ladet beide die Seite neu (oder schließt die App und öffnet sie wieder).':'Beitritt nicht möglich.';netLeave().then(netUI);return}
-  if(t==='lb'){if(typeof o.hs==='string'&&o.hs!==NET.ghs)newHs(o.hs,Math.max(0,Math.floor(+o.q)||0));NET.hostDev=o.f;NET.hostGone=0;NET.max=o.max===4?4:2;NET.seats=(o.seats||[]).slice(0,NET.max).map(s=>s&&s.dev?{dev:String(s.dev),p:cleanProf(s.p),off:!!s.off}:null);NET.cfg=o.cfg||{};NET.fill=o.fill;
+  if(t==='lb'){if(typeof o.hs==='string'&&o.hs===NET.ghs&&+o.q<NET.rq)return;   // older than what was already handled
+    if(typeof o.hs==='string'&&o.hs!==NET.ghs)newHs(o.hs,Math.max(0,Math.floor(+o.q)||0));NET.hostDev=o.f;NET.hostGone=0;NET.max=o.max===4?4:2;NET.seats=(o.seats||[]).slice(0,NET.max).map(s=>s&&s.dev?{dev:String(s.dev),p:cleanProf(s.p),off:!!s.off}:null);NET.cfg=o.cfg||{};NET.fill=o.fill;
     NET.seat=seatOf(NET.me);if(NET.seat<0){if(nNow()-NET.hiT>1500)sayHi()}
     if(!o.go){NET.started=false;if(M&&NET.view==='game'){netToLobby()}NET.view='lobby'}else NET.started=true;
     netUI();return}
@@ -3417,7 +3418,7 @@ function handle(o,via,p){const t=o.t;
   if(o.q>NET.rq){NET.buf.set(o.q,o);if(!NET.gapT)NET.gapT=nNow();return}
   guestMsg(o);NET.rq++;
   while(NET.buf.has(NET.rq)){const m=NET.buf.get(NET.rq);NET.buf.delete(NET.rq);guestMsg(m);NET.rq++}
-  if(!NET.buf.size)NET.gapT=0}
+  if(!NET.buf.size)NET.gapT=0;if(NET.behT&&NET.rq>=NET.behQ)NET.behT=0}
 function hostMsg(o,via,p){const t=o.t,dev=o.f;
   if(t==='hi'){if(!NET.on)return;   // room still being set up: the guest asks again
     if(String(o.v)!==KDV){send({t:'no',why:'ver'},dev);return}
@@ -3441,6 +3442,7 @@ function guestMsg(o){const t=o.t;
   if(t==='fu'){runFull(o);return}
   if(NET.desync&&t!=='rd')return;   // waiting for a full resync: skip until it arrives
   if(t!=='ck')flushChk();
+  if((t==='sh'||t==='ev'||t==='st')&&R&&(R.phase==='death'||R.timers.some(x=>x.die)))dropTimers();
   if(t==='rd'){NET.desync=false;runRound(o);return}
   if(!R||!M||R.demo)return;
   if(t==='sh'){NET.pend=null;NET.wait=false;runShot(o);return}
@@ -3465,6 +3467,8 @@ function doChk(){const o=NET.pck.shift();if(!NET.pck.length)NET.pckT=0;if(!o)ret
   GRNG.s=o.rs>>>0;r.settle=0;det(()=>endTurn())}
 // a newer host message arrives while this device is still busy with the old shot: finish it at once
 function flushChk(){while(NET.pck.length){finishNow();doChk()}}
+// the host has moved on: finish pending tank deaths (craters) now and forget the rest
+function dropTimers(){const r=R,dt=r.timers.filter(x=>x.die).sort((a,b)=>a.t-b.t);r.timers=[];if(dt.length)det(()=>{for(const x of dt)x.fn()})}
 function finishNow(){const r=R;if(!r)return;const dt=r.timers.filter(x=>x.die).sort((a,b)=>a.t-b.t);r.timers=[];if(dt.length)det(()=>{for(const x of dt)x.fn()});r.proj=[];r.walkers=[];r.ents=[];r.timers=[];for(const m of r.mines)if(m.fuse!=null)m.dead=1;r.mines=r.mines.filter(m=>!m.dead);for(const t of r.tanks)t.falling=false;if(r.ball&&!r.ball.out){r.ball.vx=r.ball.vy=0;r.ball.rest=true}}
 function hostEv(k){const m={t:'ev',k,st:snap(),seed:newSeed()};hsend(m);GRNG.s=m.seed;startDeath()}
 function hostRound(){const th=['stadt','eis','gift','lava','orbit'],mp=['huegel','berg','tal','terr'];
@@ -3556,8 +3560,8 @@ function netFrame(){if(!NET.on)return;const now=nNow();
   if(!NET.host){if(NET.pend&&now-NET.fireT>2500){NET.fireT=now;send({t:'ac',...NET.pend},NET.hostDev)}
     if(NET.gapT&&now-NET.gapT>2500&&now-NET.fullT>4000){NET.fullT=now;NET.gapT=now;send({t:'nd'},NET.hostDev)}
     // a lost last message leaves no gap to notice: being behind the host's count, stuck in sync or in a desync also asks again
-    if(NET.view==='game'&&now-NET.fullT>4000&&((NET.behT&&now-NET.behT>3000)||(r&&r.phase==='sync'&&!NET.pck.length&&now-NET.syncT>3000)||(NET.desync&&now-NET.dsT>3000))){NET.fullT=now;send({t:'nd'},NET.hostDev)}
-    if(NET.pck.length&&r&&r.phase==='fly'&&now-NET.pckT>3500){finishNow();r.phase='sync';doChk()}
+    if(NET.view==='game'&&now-NET.fullT>4000&&((NET.behT&&now-NET.behT>3000)||(NET.desync&&now-NET.dsT>3000))){NET.fullT=now;send({t:'nd'},NET.hostDev)}
+    if(NET.pck.length&&r&&r.phase!=='sync'&&now-NET.pckT>3500){finishNow();r.phase='sync';doChk()}
     if(NET.seat<0&&NET.view!=='err'&&now-NET.hiT>1500)sayHi();
     if(NET.view==='conn'||NET.seat<0){if(now-NET.joinT>9000&&!NET.hostDev&&NET.view!=='err'){NET.view='err';NET.err='Kein Raum mit diesem Code gefunden. Prüfe den Code oder frag nach einem neuen.';netLeave().then(netUI)}}}
   // pings and direct-connection retries

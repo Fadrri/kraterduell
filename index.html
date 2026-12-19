@@ -2867,7 +2867,8 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(R&&!R.demo)hudFit()}).observ
 // player cards and top bar share the first row: size the cards to the space left beside the bar (safe areas included), or move the bar below them
 function hudFit(){hudFit0();view.hudB=R&&!R.demo?Math.max($('pc0').getBoundingClientRect().bottom,$('top').getBoundingClientRect().bottom):0}
 function hudFit0(){const tp=$('top'),rs=document.documentElement.style;tp.style.top='';rs.removeProperty('--pcw');
-  if(!R||R.demo||matchMedia('(max-width:640px) and (orientation:portrait)').matches)return;
+  if(!R||R.demo)return;
+  if(matchMedia('(max-width:640px) and (orientation:portrait)').matches){const ph=$('pc0').offsetHeight;if(ph>62)tp.style.top=`calc(${ph+14}px + var(--st))`;return}
   const sw=innerWidth,tw=tp.offsetWidth,free=(sw-view.sl-view.sr-tw-16-20)/2;
   if(free>=150){rs.setProperty('--pcw',Math.min(280,free)+'px');return}
   rs.setProperty('--pcw',Math.min(280,(sw-view.sl-view.sr-24)/2)+'px');

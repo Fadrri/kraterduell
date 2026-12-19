@@ -103,6 +103,8 @@ h2{font:900 clamp(21px,3.2vw,28px)/1.15 var(--fh);margin:0 0 12px;color:#fff;tex
 #wpv{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) calc(10px + var(--sr)) 0 calc(10px + var(--sl));z-index:5;display:flex;justify-content:center;pointer-events:none}
 .wpc{pointer-events:auto;display:flex;align-items:center;gap:12px;width:min(100%,640px);background:rgba(9,6,24,.88);border:1.5px solid var(--wc,#29f0ff);border-radius:16px;padding:10px 12px;box-shadow:0 0 22px color-mix(in srgb,var(--wc,#29f0ff) 30%,transparent)}
 #wpi svg{width:40px;height:40px;display:block}.wpt{flex:1;min-width:0}.wpt small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}.wpt b{display:block;font-size:17px;color:var(--wc,#fff)}.wpt p{margin:2px 0 0;font-size:13px;color:var(--mut);line-height:1.3}
+.wbox{grid-column:1/-1;margin:0;padding:12px 14px;border:1.5px solid var(--wc);border-radius:14px;background:rgba(9,6,24,.75);color:#f3f0ff}.wbox .wpb{width:100%}
+.wgr .it::after{content:'▶';position:absolute;top:7px;right:9px;font-size:11px;color:var(--rc);opacity:.75}
 .wpb{display:flex;align-items:center;justify-content:center;line-height:1;margin:10px 0 0}
 @media (max-height:500px){.wpt p{display:none}}
 #ban{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;z-index:4;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -2068,7 +2070,7 @@ function pvStart(id){PVW.id=id;PVW.on=true;newRound(true);const r=R;r.pv=id;r.cu
 function openPv(id){if(!WD[id]||(NET.on&&NET.started))return;unlockAudio();PVW.from={gi:GS.i};GS.open=false;for(const x of ['gar','menu','onl'])show(x,false);pvStart(id);sfx('click',0,1)}
 function pvAbort(){if(!PVW.on)return;PVW.on=false;PVW.id='';PVW.from=null;show('wpv',false)}
 function pvEnd(){if(!PVW.on)return;PVW.on=false;PVW.id='';show('wpv',false);newRound(true);show('menu',true);if(NET.on&&NET.view==='lobby')show('onl',true);
-  const f=PVW.from;PVW.from=null;if(f){openGarage(f.gi);GS.tab='weap';renderGar()}}
+  const f=PVW.from;PVW.from=null;if(f){openGarage(f.gi);GS.tab='weap';renderGar();const d=$('wdesc');if(d&&GS.wi)d.scrollIntoView({block:'center'})}}
 function pvTick(dt,busy){const r=R,t=r.tanks[0];
   if(r.phase==='aim'){
     if(!r.pvP){if(!r.pvG){if(r.pv==='repar')t.hp=55;r.pvG=botPlanGen(t,4,r.pv)}
@@ -2908,7 +2910,7 @@ function hudFit0(){const tp=$('top'),rs=document.documentElement.style;tp.style.
   const ph=$('pc0').offsetHeight||56;tp.style.top=`calc(${ph+14}px + var(--st))`}
 let lt=0;
 function tipCheck(){$('tip').classList.toggle('hide',!(innerHeight>innerWidth&&innerWidth<600))}
-addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720))){if(R.pv)pvStart(R.pv);else newRound(true)}else{layout();if(R&&!R.demo&&!cam.over&&R.phase==='aim'&&R.tanks[R.cur]){cam.z=Math.min(cam.z,1);focusTank(R.tanks[R.cur],true)}}tipCheck();if(GS.open)sizeCv($('gpv'));if(BX.open)sizeCv($('bxc'))})});
+addEventListener('resize',()=>{cancelAnimationFrame(lt);lt=requestAnimationFrame(()=>{if(R&&R.demo&&(Math.abs(W/H-clamp(innerWidth/innerHeight,1.25,2.3))>.15||H!==(Math.min(innerWidth,innerHeight)<560?560:720))){if(R.pv)pvStart(R.pv);else newRound(true)}else{layout();if(R&&!R.demo&&!cam.over&&R.phase==='aim'&&R.tanks[R.cur]){cam.z=Math.min(cam.z,1);focusTank(R.tanks[R.cur],true)}}tipCheck();if(GS.open){sizeCv($('gpv'));if(GS.tab==='weap'&&GS.wi){const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;const d=$('wdesc');if(d)d.scrollIntoView({block:'nearest'})}};if(BX.open)sizeCv($('bxc'))})});
 
 /* input */
 const ptrs=new Map();let aimId=null,aimSave=null,gest=null;
@@ -3181,8 +3183,8 @@ function renderGar(){
       h+=`<div class="pt${got?' got':nx?' nx':' lk'}${main.t==='weap'?' wp':''}"><small>Stufe ${L}</small>${lvIc(main)}<b>${nm}</b>${kind?`<i>${kind}</i>`:''}</div>`}
     h+=`</div><p class="note">XP gibt es für Schaden, gewonnene Runden und jedes Duell. Jede Stufe schaltet etwas frei, jede 5. Stufe bringt zusätzlich eine Lootbox. Nach Stufe ${LMAX} gibt es alle ${BON} XP eine Bonus-Lootbox.</p>`}
   else if(GS.tab==='weap'){const ul=wUnl(inf.L);
-    h='<div class="grid wgr">'+[...ALL].sort((x,y)=>(ul.includes(y)-ul.includes(x))||WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';
-    const sw=WD[GS.wi];h+=`<p class="note" id="wdesc">${sw?`<b>${sw.name}:</b> ${sw.d}<button type="button" class="big s wpb" data-pv="${GS.wi}">▶ Vorschau ansehen</button>`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung und eine Vorschau.`}</p>`}
+    const sw=WD[GS.wi];h=`<p class="note${sw?' wbox':''}" id="wdesc"${sw?` style="--wc:${sw.col}"`:''}>${sw?`<b>${sw.name}:</b> ${sw.d}<button type="button" class="big s wpb" data-pv="${GS.wi}">▶ Vorschau ansehen</button>`:`${ul.length} von ${ALL.length} Waffen freigeschaltet. Im Spiel bekommst du nur Waffen, die du schon freigeschaltet hast. Tippe auf eine Waffe für die Beschreibung und eine Vorschau.`}</p>`;
+    h+='<div class="grid wgr">'+[...ALL].sort((x,y)=>(ul.includes(y)-ul.includes(x))||WUL[x]-WUL[y]).map(id=>{const o=ul.includes(id),w=WD[id];return`<button class="it${o?'':' lock'}${GS.wi===id?' on':''}" style="--rc:${o?w.col:'#8a8fa8'}" data-wi="${id}">${ico(id)}<b>${w.name}</b><small>${o?(WUL[id]===1?'Startwaffe':'Ab Stufe '+WUL[id]):'Ab Stufe '+WUL[id]}</small></button>`}).join('')+'</div>';}
   else if(CAT[GS.tab]){const C=CAT[GS.tab],own=a[C.own],eq=a[C.eq];
     const CL=C.L.filter(it=>!it.ex||own.includes(it.id)).sort((x,y)=>own.includes(y.id)-own.includes(x.id));
     const pv=GS.tab==='skin'&&GS.ps&&!own.includes(GS.ps)?C.D[GS.ps]:null;
@@ -3199,6 +3201,7 @@ function renderGar(){
 <h3>Code laden</h3><textarea id="sin" rows="2" placeholder="Code hier einfügen" autocomplete="off" spellcheck="false"></textarea>
 <div class="row"><button class="ghost" id="sload">Laden</button><span class="note" id="lmsg" style="margin:0"></span></div></div>`}
   $('gbody').innerHTML=h;
+  if(GS.tab==='weap'){const sel=$('gbody').querySelector('.wgr .it.on'),d=$('wdesc');if(sel&&d&&d.classList.contains('wbox')){let last=sel;for(let n=sel.nextElementSibling;n&&n.offsetTop===sel.offsetTop;n=n.nextElementSibling)last=n;last.after(d)}}
   for(const c of $('gbody').querySelectorAll('canvas[data-psk]')){const sk=SKD[c.dataset.psk];if(GS.tab!=='skin'||!tank3Prev(c,sk,col,i))tankPrev(c,sk,col,i)}
   for(const c of $('gbody').querySelectorAll('canvas[data-ptr]'))trailPrev(c,c.dataset.ptr,col);
   for(const c of $('gbody').querySelectorAll('canvas[data-pbm]'))boomPrev(c,c.dataset.pbm,col);
@@ -3231,7 +3234,7 @@ $('gbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.k){const C=CAT[b.dataset.k],sy=$('gcard').scrollTop;if(C&&a[C.own].includes(b.dataset.id)){a[C.eq]=b.dataset.id;GS.ps='';saveA();renderGar();$('gcard').scrollTop=sy;sfx('equip',0,1)}
     else if(b.dataset.k==='skin'){GS.ps=GS.ps===b.dataset.id?'':b.dataset.id;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}}
   else if(b.dataset.pv){openPv(b.dataset.pv)}
-  else if(b.dataset.wi){GS.wi=GS.wi===b.dataset.wi?'':b.dataset.wi;const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;sfx('click',0,1)}
+  else if(b.dataset.wi){GS.wi=GS.wi===b.dataset.wi?'':b.dataset.wi;const sy=$('gcard').scrollTop;renderGar();$('gcard').scrollTop=sy;const d=$('wdesc');if(GS.wi&&d&&d.scrollIntoView)d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});sfx('click',0,1)}
   else if(b.dataset.c!=null){const k=+b.dataset.c,o=A[1-GS.i];if(o.col===k)o.col=a.col;a.col=k;saveA();renderGar();accUI();sfx('click',0,1)}
   else if(b.id==='scopy')copyCode();
   else if(b.id==='sload')loadCode()});
